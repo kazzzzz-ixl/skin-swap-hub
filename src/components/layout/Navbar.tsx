@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, User, Wallet, ShoppingBag, RefreshCw } from "lucide-react";
+import { Menu, X, User, ShoppingBag, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const Navbar = () => {
@@ -42,12 +42,6 @@ const Navbar = () => {
 
           {/* Right side actions */}
           <div className="hidden md:flex items-center gap-4">
-            {/* Balance indicator (placeholder) */}
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-secondary/50 border border-border">
-              <Wallet className="h-4 w-4 text-success" />
-              <span className="font-medium text-sm">$0.00</span>
-            </div>
-
             {/* Login button */}
             <Button className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
               <User className="h-4 w-4" />
@@ -88,11 +82,6 @@ const Navbar = () => {
               ))}
               
               <div className="pt-4 border-t border-border space-y-3">
-                <div className="flex items-center gap-2 p-3 rounded-lg bg-secondary/50">
-                  <Wallet className="h-5 w-5 text-success" />
-                  <span className="font-medium">Balance: $0.00</span>
-                </div>
-                
                 <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
                   <User className="h-4 w-4" />
                   Sign in with Steam
