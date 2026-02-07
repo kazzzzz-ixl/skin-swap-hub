@@ -1,10 +1,12 @@
 import { useState, useMemo } from "react";
-import { Search, SlidersHorizontal, ArrowUpDown, RefreshCw } from "lucide-react";
+import { Search, SlidersHorizontal, ArrowUpDown, RefreshCw, ChevronDown } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 import SkinCard from "./SkinCard";
-import type { Skin, SkinWear } from "@/data/mockSkins";
+import type { Skin, SkinWear, SkinRarity } from "@/data/mockSkins";
+import { cn } from "@/lib/utils";
 
 interface InventoryPanelProps {
   title: string;
@@ -29,13 +31,20 @@ const InventoryPanel = ({
   const [sortBy, setSortBy] = useState<"price-desc" | "price-asc" | "name">("price-desc");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [wearFilter, setWearFilter] = useState<string>("all");
+  const [rarityFilter, setRarityFilter] = useState<string>("all");
+  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
+
+  const maxPrice = useMemo(() => Math.max(...skins.map((s) => s.price), 100), [skins]);
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, maxPrice]);
 
   const filteredSkins = useMemo(() => {
     let result = skins.filter((skin) => {
       const matchesSearch = skin.name.toLowerCase().includes(search.toLowerCase());
       const matchesCategory = categoryFilter === "all" || skin.category === categoryFilter;
       const matchesWear = wearFilter === "all" || skin.wear === wearFilter;
-      return matchesSearch && matchesCategory && matchesWear;
+      const matchesRarity = rarityFilter === "all" || skin.rarity === rarityFilter;
+      const matchesPrice = skin.price >= priceRange[0] && skin.price <= priceRange[1];
+      return matchesSearch && matchesCategory && matchesWear && matchesRarity && matchesPrice;
     });
 
     result.sort((a, b) => {
@@ -45,49 +54,80 @@ const InventoryPanel = ({
     });
 
     return result;
-  }, [skins, search, sortBy, categoryFilter, wearFilter]);
+  }, [skins, search, sortBy, categoryFilter, wearFilter, rarityFilter, priceRange]);
+
+  const selectedCount = selectedSkins.length;
 
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card/80">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-display font-semibold text-foreground">{title}</span>
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card/90 backdrop-blur-sm">
+        <div className="flex items-center gap-3">
+          <div
+            className={cn(
+              "w-2 h-2 rounded-full",
+              side === "left" ? "bg-neon-cyan" : "bg-neon-pink"
+            )}
+          />
+          <span className="text-sm font-display font-bold text-foreground uppercase tracking-wider">
+            {title}
+          </span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="text-sm font-bold text-primary">
+          <span className="text-xs text-muted-foreground">Total:</span>
+          <span className={cn(
+            "text-sm font-bold font-display",
+            side === "left" ? "text-neon-cyan" : "text-neon-pink"
+          )}>
             ${totalValue.toFixed(2)}
           </span>
         </div>
       </div>
 
       {/* Subtitle */}
-      <div className="text-center py-2 border-b border-border/50">
-        <p className="text-xs text-muted-foreground">{subtitle}</p>
+      <div className="text-center py-1.5 border-b border-border/30 bg-secondary/20">
+        <p className="text-[11px] text-muted-foreground">{subtitle}</p>
       </div>
 
-      {/* Filters bar */}
-      <div className="px-3 py-2 border-b border-border/50 space-y-2">
+      {/* Search + Quick filters */}
+      <div className="px-3 py-2 border-b border-border/30 space-y-2 bg-card/40">
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
             <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
             <Input
-              placeholder="Search inventory..."
+              placeholder="Search skins..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-8 h-8 text-xs bg-secondary/50 border-border"
+              className="pl-8 h-8 text-xs bg-secondary/50 border-border/50 focus:border-primary/50"
             />
           </div>
-          <Button variant="ghost" size="icon" className="h-8 w-8 shrink-0" title="Refresh">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 shrink-0 hover:text-primary"
+            title="Refresh"
+          >
             <RefreshCw className="h-3.5 w-3.5" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            className={cn(
+              "h-8 w-8 shrink-0 transition-colors",
+              showAdvancedFilters ? "text-primary bg-primary/10" : "hover:text-primary"
+            )}
+            onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
+            title="Filters"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" />
           </Button>
         </div>
 
-        <div className="flex items-center gap-2">
+        {/* Main filter row */}
+        <div className="flex items-center gap-1.5">
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="h-7 text-[11px] bg-secondary/50 border-border flex-1">
-              <SlidersHorizontal className="h-3 w-3 mr-1" />
-              <SelectValue placeholder="Category" />
+            <SelectTrigger className="h-7 text-[11px] bg-secondary/50 border-border/50 flex-1 min-w-0">
+              <SelectValue placeholder="Type" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Types</SelectItem>
@@ -101,7 +141,7 @@ const InventoryPanel = ({
           </Select>
 
           <Select value={wearFilter} onValueChange={setWearFilter}>
-            <SelectTrigger className="h-7 text-[11px] bg-secondary/50 border-border flex-1">
+            <SelectTrigger className="h-7 text-[11px] bg-secondary/50 border-border/50 flex-1 min-w-0">
               <SelectValue placeholder="Wear" />
             </SelectTrigger>
             <SelectContent>
@@ -115,7 +155,7 @@ const InventoryPanel = ({
           </Select>
 
           <Select value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
-            <SelectTrigger className="h-7 text-[11px] bg-secondary/50 border-border w-24">
+            <SelectTrigger className="h-7 text-[11px] bg-secondary/50 border-border/50 w-[90px]">
               <ArrowUpDown className="h-3 w-3 mr-1" />
               <SelectValue />
             </SelectTrigger>
@@ -126,11 +166,53 @@ const InventoryPanel = ({
             </SelectContent>
           </Select>
         </div>
+
+        {/* Advanced filters (collapsible) */}
+        {showAdvancedFilters && (
+          <div className="space-y-2 pt-1 border-t border-border/20">
+            {/* Rarity filter */}
+            <div className="flex items-center gap-1.5">
+              <Select value={rarityFilter} onValueChange={setRarityFilter}>
+                <SelectTrigger className="h-7 text-[11px] bg-secondary/50 border-border/50 flex-1">
+                  <SelectValue placeholder="Rarity" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Rarities</SelectItem>
+                  <SelectItem value="consumer">Consumer</SelectItem>
+                  <SelectItem value="industrial">Industrial</SelectItem>
+                  <SelectItem value="milspec">Mil-Spec</SelectItem>
+                  <SelectItem value="restricted">Restricted</SelectItem>
+                  <SelectItem value="classified">Classified</SelectItem>
+                  <SelectItem value="covert">Covert</SelectItem>
+                  <SelectItem value="contraband">Contraband</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Price range slider */}
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] text-muted-foreground font-medium">Price Range</span>
+                <span className="text-[10px] text-muted-foreground">
+                  ${priceRange[0].toFixed(0)} - ${priceRange[1].toFixed(0)}
+                </span>
+              </div>
+              <Slider
+                min={0}
+                max={Math.ceil(maxPrice)}
+                step={1}
+                value={priceRange}
+                onValueChange={(v) => setPriceRange(v as [number, number])}
+                className="py-1"
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Skin grid */}
-      <div className="flex-1 overflow-y-auto p-3">
-        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-2">
+      <div className="flex-1 overflow-y-auto p-2.5">
+        <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-2">
           {filteredSkins.map((skin) => (
             <SkinCard
               key={skin.id}
@@ -143,30 +225,47 @@ const InventoryPanel = ({
         </div>
 
         {filteredSkins.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
-            <Search className="h-8 w-8 mb-2 opacity-50" />
-            <p className="text-sm">No items found</p>
+          <div className="flex flex-col items-center justify-center py-16 text-muted-foreground">
+            <Search className="h-10 w-10 mb-3 opacity-30" />
+            <p className="text-sm font-medium">No items found</p>
+            <p className="text-xs opacity-60 mt-1">Try adjusting your filters</p>
           </div>
         )}
       </div>
 
-      {/* Bottom bar with total & select all */}
-      <div className="px-4 py-2 border-t border-border bg-card/80 flex items-center justify-between">
+      {/* Bottom bar */}
+      <div className="px-4 py-2.5 border-t border-border bg-card/90 backdrop-blur-sm flex items-center justify-between">
         <span className="text-xs text-muted-foreground">
-          {selectedSkins.length} selected · {filteredSkins.length} items
+          <span className="font-semibold text-foreground">{selectedCount}</span> selected · {filteredSkins.length} items
         </span>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-xs text-primary h-7"
-          onClick={() => {
-            filteredSkins.forEach((s) => {
-              if (!selectedSkins.includes(s.id)) onToggleSkin(s.id);
-            });
-          }}
-        >
-          Select All
-        </Button>
+        <div className="flex items-center gap-2">
+          {selectedCount > 0 && (
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-xs text-destructive/80 hover:text-destructive h-7"
+              onClick={() => {
+                selectedSkins.forEach((id) => {
+                  if (skins.find((s) => s.id === id)) onToggleSkin(id);
+                });
+              }}
+            >
+              Clear
+            </Button>
+          )}
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-xs text-primary h-7 hover:bg-primary/10"
+            onClick={() => {
+              filteredSkins.forEach((s) => {
+                if (!selectedSkins.includes(s.id)) onToggleSkin(s.id);
+              });
+            }}
+          >
+            Select All
+          </Button>
+        </div>
       </div>
     </div>
   );
