@@ -44,11 +44,11 @@ const Trade = () => {
       <Navbar />
       <main className="flex-1 pt-16">
         <div className="h-[calc(100vh-4rem)] flex flex-col lg:flex-row">
-          {/* Left panel - Your Offer */}
-          <div className="flex-1 border-r border-border flex flex-col min-w-0">
+          {/* Left panel - Your Inventory */}
+          <div className="flex-1 border-r border-border/50 flex flex-col min-w-0">
             <InventoryPanel
-              title="You Offer"
-              subtitle="Add items you want to trade with us"
+              title="Your Inventory"
+              subtitle="Select items you want to trade away"
               skins={userInventory}
               selectedSkins={selectedUserSkins}
               onToggleSkin={toggleUserSkin}
@@ -58,7 +58,7 @@ const Trade = () => {
           </div>
 
           {/* Center - Trade Summary */}
-          <div className="w-full lg:w-[260px] border-b lg:border-b-0 lg:border-r border-border bg-card/50 flex flex-col items-center justify-start overflow-y-auto">
+          <div className="w-full lg:w-[280px] border-b lg:border-b-0 lg:border-x border-border/50 bg-gradient-to-b from-card/80 to-background flex flex-col items-center justify-start overflow-y-auto">
             <TradeSummary
               userTotal={userTotal}
               siteTotal={siteTotal}
@@ -67,11 +67,11 @@ const Trade = () => {
             />
           </div>
 
-          {/* Right panel - You Receive */}
+          {/* Right panel - Our Inventory */}
           <div className="flex-1 flex flex-col min-w-0">
             <InventoryPanel
-              title="You Receive"
-              subtitle="Add items you want to receive from us"
+              title="Our Inventory"
+              subtitle="Select items you want to receive"
               skins={siteInventory}
               selectedSkins={selectedSiteSkins}
               onToggleSkin={toggleSiteSkin}
