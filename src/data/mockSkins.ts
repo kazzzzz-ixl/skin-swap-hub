@@ -14,6 +14,8 @@ export interface Skin {
   tradeLockDays?: number;
   image?: string;
   category: string;
+  marketHashName?: string;
+  tradable?: boolean;
 }
 
 const weaponCategories = {

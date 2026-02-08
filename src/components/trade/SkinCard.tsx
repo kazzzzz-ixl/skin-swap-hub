@@ -73,47 +73,65 @@ const SkinCard = ({ skin, selected, onClick, showTradeLock }: SkinCardProps) => 
 
       {/* StatTrak badge */}
       {skin.statTrak && (
-        <div className="absolute top-1.5 left-1.5 z-10 px-1.5 py-0.5 bg-neon-orange/20 border border-neon-orange/50 rounded-md text-[9px] font-bold text-neon-orange tracking-wider">
+        <div className="absolute top-2 left-2 z-10 px-1.5 py-0.5 bg-neon-orange/20 border border-neon-orange/50 rounded-md text-[10px] font-bold text-neon-orange tracking-wider">
           ST™
         </div>
       )}
 
       {/* Trade lock badge */}
       {showTradeLock && skin.tradeLockDays && skin.tradeLockDays > 0 && (
-        <div className="absolute top-1.5 right-1.5 z-10 flex items-center gap-0.5 px-1.5 py-0.5 bg-muted/90 backdrop-blur-sm rounded-md text-[9px] text-muted-foreground font-medium">
-          <Lock className="h-2.5 w-2.5" />
+        <div className="absolute top-2 right-2 z-10 flex items-center gap-0.5 px-1.5 py-0.5 bg-muted/90 backdrop-blur-sm rounded-md text-[10px] text-muted-foreground font-medium">
+          <Lock className="h-3 w-3" />
           {skin.tradeLockDays}d
         </div>
       )}
 
       {/* Selected checkmark */}
       {selected && (
-        <div className="absolute top-1.5 right-1.5 z-10 w-5 h-5 bg-primary rounded-full flex items-center justify-center shadow-lg">
-          <Check className="h-3 w-3 text-primary-foreground" strokeWidth={3} />
+        <div className="absolute top-2 right-2 z-10 w-6 h-6 bg-primary rounded-full flex items-center justify-center shadow-lg">
+          <Check className="h-3.5 w-3.5 text-primary-foreground" strokeWidth={3} />
         </div>
       )}
 
-      {/* Skin image area */}
-      <div className="h-[72px] flex items-center justify-center p-2 relative">
-        <div className="text-3xl opacity-40 group-hover:opacity-70 transition-all duration-300 group-hover:scale-110">
-          {skin.category === "knives" ? "🔪" : skin.category === "gloves" ? "🧤" : "🔫"}
-        </div>
+      {/* Skin image area — BIGGER */}
+      <div className="h-[110px] flex items-center justify-center p-3 relative">
+        {skin.image ? (
+          <img
+            src={skin.image}
+            alt={skin.name}
+            className="h-full w-full object-contain drop-shadow-lg group-hover:scale-110 transition-transform duration-300"
+            loading="lazy"
+          />
+        ) : (
+          <div className="text-4xl opacity-40 group-hover:opacity-70 transition-all duration-300 group-hover:scale-110">
+            {skin.category === "knives" ? "🔪" : skin.category === "gloves" ? "🧤" : "🔫"}
+          </div>
+        )}
       </div>
 
       {/* Info section */}
-      <div className="px-2 pb-2.5 pt-1 space-y-1 relative">
+      <div className="px-2.5 pb-3 pt-1.5 space-y-1 relative">
         {/* Weapon type */}
-        <p className="text-[10px] text-muted-foreground truncate leading-tight font-medium uppercase tracking-wide">
+        <p className="text-[11px] text-muted-foreground truncate leading-tight font-medium uppercase tracking-wide">
           {skin.weapon}
         </p>
         {/* Skin name */}
-        <p className="text-[11px] text-foreground truncate leading-tight font-semibold">
+        <p className="text-xs text-foreground truncate leading-tight font-semibold">
           {skin.skinName}
         </p>
+        {/* Float value */}
+        {skin.float !== undefined && (
+          <div className="flex items-center gap-1">
+            <span className="text-[9px] text-muted-foreground">Float:</span>
+            <span className="text-[9px] font-mono text-foreground/70">{skin.float.toFixed(4)}</span>
+          </div>
+        )}
         {/* Price & wear row */}
         <div className="flex items-center justify-between pt-0.5">
-          <span className="text-sm font-bold text-foreground">${skin.price.toFixed(2)}</span>
-          <span className="text-[9px] text-muted-foreground font-semibold bg-secondary/60 px-1.5 py-0.5 rounded">
+          <span className="text-sm font-bold text-foreground">
+            {skin.price > 0 ? `$${skin.price.toFixed(2)}` : "—"}
+          </span>
+          <span className="text-[10px] text-muted-foreground font-semibold bg-secondary/60 px-1.5 py-0.5 rounded">
             {skin.wear}
           </span>
         </div>

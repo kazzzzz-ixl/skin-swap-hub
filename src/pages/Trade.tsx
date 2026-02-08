@@ -1,11 +1,21 @@
 import { useState, useMemo } from "react";
 import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import InventoryPanel from "@/components/trade/InventoryPanel";
 import TradeSummary from "@/components/trade/TradeSummary";
-import { userInventory, siteInventory } from "@/data/mockSkins";
+import { siteInventory } from "@/data/mockSkins";
+import { useAuth } from "@/hooks/useAuth";
+import { useInventory } from "@/hooks/useInventory";
 
 const Trade = () => {
+  const { user, signInWithSteam } = useAuth();
+  const {
+    items: userItems,
+    loading: inventoryLoading,
+    error: inventoryError,
+    isPrivate,
+    refetch,
+  } = useInventory();
+
   const [selectedUserSkins, setSelectedUserSkins] = useState<string[]>([]);
   const [selectedSiteSkins, setSelectedSiteSkins] = useState<string[]>([]);
 
@@ -24,10 +34,10 @@ const Trade = () => {
   const userTotal = useMemo(
     () =>
       selectedUserSkins.reduce((sum, id) => {
-        const skin = userInventory.find((s) => s.id === id);
+        const skin = userItems.find((s) => s.id === id);
         return sum + (skin?.price || 0);
       }, 0),
-    [selectedUserSkins]
+    [selectedUserSkins, userItems]
   );
 
   const siteTotal = useMemo(
@@ -49,11 +59,17 @@ const Trade = () => {
             <InventoryPanel
               title="Your Inventory"
               subtitle="Select items you want to trade away"
-              skins={userInventory}
+              skins={userItems}
               selectedSkins={selectedUserSkins}
               onToggleSkin={toggleUserSkin}
               totalValue={userTotal}
               side="left"
+              loading={inventoryLoading}
+              error={inventoryError}
+              isPrivate={isPrivate}
+              onRefresh={refetch}
+              requiresAuth={!user}
+              onSignIn={signInWithSteam}
             />
           </div>
 
