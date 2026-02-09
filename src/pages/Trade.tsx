@@ -1,13 +1,15 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import Navbar from "@/components/layout/Navbar";
 import InventoryPanel from "@/components/trade/InventoryPanel";
 import TradeSummary from "@/components/trade/TradeSummary";
 import { siteInventory } from "@/data/mockSkins";
 import { useAuth } from "@/hooks/useAuth";
 import { useInventory } from "@/hooks/useInventory";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 const Trade = () => {
-  const { user, signInWithSteam } = useAuth();
+  const { user, signInWithSteam, refreshProfile } = useAuth();
   const {
     items: userItems,
     loading: inventoryLoading,
@@ -18,6 +20,7 @@ const Trade = () => {
 
   const [selectedUserSkins, setSelectedUserSkins] = useState<string[]>([]);
   const [selectedSiteSkins, setSelectedSiteSkins] = useState<string[]>([]);
+  const [tradeLoading, setTradeLoading] = useState(false);
 
   const toggleUserSkin = (id: string) => {
     setSelectedUserSkins((prev) =>
@@ -48,6 +51,78 @@ const Trade = () => {
       }, 0),
     [selectedSiteSkins]
   );
+
+  const executeTrade = useCallback(async () => {
+    if (!user) {
+      signInWithSteam();
+      return;
+    }
+
+    setTradeLoading(true);
+    try {
+      const selectedUserItems = selectedUserSkins.map((id) => {
+        const skin = userItems.find((s) => s.id === id);
+        return { id, assetId: id, name: skin?.name, price: skin?.price || 0 };
+      });
+
+      const selectedSiteItems = selectedSiteSkins.map((id) => {
+        const skin = siteInventory.find((s) => s.id === id);
+        return { id, assetId: id, name: skin?.name, price: skin?.price || 0 };
+      });
+
+      const { data, error } = await supabase.functions.invoke("execute-trade", {
+        body: {
+          userItems: selectedUserItems,
+          siteItems: selectedSiteItems,
+          userTotal,
+          siteTotal,
+        },
+      });
+
+      if (error) {
+        throw new Error(error.message || "Trade request failed");
+      }
+
+      if (data?.error) {
+        // Handle specific errors
+        if (data.error === "no_trade_url") {
+          toast.error("Trade URL Required", {
+            description: data.message,
+            action: {
+              label: "Set Trade URL",
+              onClick: () => window.open("/trade-url-guide", "_blank"),
+            },
+          });
+        } else if (data.error === "insufficient_balance") {
+          toast.error("Insufficient Balance", { description: data.message });
+        } else {
+          toast.error("Trade Failed", { description: data.message });
+        }
+        return;
+      }
+
+      if (data?.success) {
+        toast.success("Trade Offer Sent! 🎉", {
+          description: data.message,
+          duration: 8000,
+        });
+
+        // Clear selections
+        setSelectedUserSkins([]);
+        setSelectedSiteSkins([]);
+
+        // Refresh profile to update balance
+        await refreshProfile();
+      }
+    } catch (err: any) {
+      console.error("Trade execution error:", err);
+      toast.error("Trade Failed", {
+        description: err.message || "Something went wrong. Please try again.",
+      });
+    } finally {
+      setTradeLoading(false);
+    }
+  }, [user, selectedUserSkins, selectedSiteSkins, userItems, userTotal, siteTotal, signInWithSteam, refreshProfile]);
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -80,6 +155,10 @@ const Trade = () => {
               siteTotal={siteTotal}
               userSelectedCount={selectedUserSkins.length}
               siteSelectedCount={selectedSiteSkins.length}
+              onExecuteTrade={executeTrade}
+              tradeLoading={tradeLoading}
+              requiresAuth={!user}
+              onSignIn={signInWithSteam}
             />
           </div>
 
