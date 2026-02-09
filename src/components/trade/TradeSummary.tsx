@@ -1,4 +1,5 @@
-import { ArrowLeftRight, AlertCircle, CheckCircle2, Wallet, TrendingUp, TrendingDown, Equal } from "lucide-react";
+import { useState } from "react";
+import { ArrowLeftRight, AlertCircle, CheckCircle2, Wallet, TrendingUp, TrendingDown, Equal, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -8,15 +9,37 @@ interface TradeSummaryProps {
   siteTotal: number;
   userSelectedCount: number;
   siteSelectedCount: number;
+  onExecuteTrade?: () => Promise<void>;
+  tradeLoading?: boolean;
+  requiresAuth?: boolean;
+  onSignIn?: () => void;
 }
 
-const TradeSummary = ({ userTotal, siteTotal, userSelectedCount, siteSelectedCount }: TradeSummaryProps) => {
+const TradeSummary = ({
+  userTotal,
+  siteTotal,
+  userSelectedCount,
+  siteSelectedCount,
+  onExecuteTrade,
+  tradeLoading,
+  requiresAuth,
+  onSignIn,
+}: TradeSummaryProps) => {
   const difference = siteTotal - userTotal;
   const isBalanced = Math.abs(difference) < 0.01;
   const userPays = difference > 0;
-  const userReceivesCredit = difference < 0;
-  const canTrade = userSelectedCount > 0 && siteSelectedCount > 0;
+  const canTrade = userSelectedCount > 0 && siteSelectedCount > 0 && !tradeLoading;
   const totalItems = userSelectedCount + siteSelectedCount;
+
+  const handleTrade = async () => {
+    if (requiresAuth && onSignIn) {
+      onSignIn();
+      return;
+    }
+    if (onExecuteTrade) {
+      await onExecuteTrade();
+    }
+  };
 
   return (
     <div className="flex flex-col items-center gap-5 py-6 px-4 w-full">
@@ -27,12 +50,17 @@ const TradeSummary = ({ userTotal, siteTotal, userSelectedCount, siteSelectedCou
           ? "bg-primary/20 text-primary shadow-[0_0_20px_hsl(var(--primary)/0.3)]"
           : "bg-muted/30 text-muted-foreground"
       )}>
-        <ArrowLeftRight className="h-6 w-6" />
+        {tradeLoading ? (
+          <Loader2 className="h-6 w-6 animate-spin" />
+        ) : (
+          <ArrowLeftRight className="h-6 w-6" />
+        )}
       </div>
 
       {/* Trade button */}
       <Button
         disabled={!canTrade}
+        onClick={handleTrade}
         className={cn(
           "w-full max-w-[200px] h-12 text-base font-display font-bold tracking-wider uppercase transition-all duration-300",
           canTrade
@@ -40,7 +68,7 @@ const TradeSummary = ({ userTotal, siteTotal, userSelectedCount, siteSelectedCou
             : "bg-muted text-muted-foreground"
         )}
       >
-        Trade Now
+        {tradeLoading ? "Sending..." : "Trade Now"}
       </Button>
 
       {/* Summary card */}
@@ -71,7 +99,7 @@ const TradeSummary = ({ userTotal, siteTotal, userSelectedCount, siteSelectedCou
         <div className="space-y-1">
           <span className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium">Difference</span>
           <div className="flex items-center gap-2">
-            {canTrade ? (
+            {canTrade || tradeLoading ? (
               <>
                 {isBalanced ? (
                   <Equal className="h-4 w-4 text-success" />
@@ -96,7 +124,7 @@ const TradeSummary = ({ userTotal, siteTotal, userSelectedCount, siteSelectedCou
 
       {/* Status messages */}
       <AnimatePresence mode="wait">
-        {canTrade && !isBalanced && (
+        {(canTrade || tradeLoading) && !isBalanced && (
           <motion.div
             key="trade-info"
             initial={{ opacity: 0, y: 5 }}
@@ -132,7 +160,7 @@ const TradeSummary = ({ userTotal, siteTotal, userSelectedCount, siteSelectedCou
           </motion.div>
         )}
 
-        {canTrade && isBalanced && (
+        {(canTrade || tradeLoading) && isBalanced && (
           <motion.div
             key="balanced"
             initial={{ opacity: 0, y: 5 }}
@@ -147,7 +175,7 @@ const TradeSummary = ({ userTotal, siteTotal, userSelectedCount, siteSelectedCou
           </motion.div>
         )}
 
-        {!canTrade && (
+        {!canTrade && !tradeLoading && (
           <motion.div
             key="no-items"
             initial={{ opacity: 0, y: 5 }}
