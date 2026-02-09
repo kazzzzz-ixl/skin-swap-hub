@@ -99,7 +99,36 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signInWithSteam = () => {
     const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
     const redirectUrl = encodeURIComponent(window.location.origin);
-    window.location.href = `${supabaseUrl}/functions/v1/steam-auth?redirect_url=${redirectUrl}`;
+    const authUrl = `${supabaseUrl}/functions/v1/steam-auth?redirect_url=${redirectUrl}`;
+    
+    // Open in a popup window to avoid iframe restrictions from Steam
+    const width = 800;
+    const height = 600;
+    const left = window.screenX + (window.outerWidth - width) / 2;
+    const top = window.screenY + (window.outerHeight - height) / 2;
+    const popup = window.open(
+      authUrl,
+      "steam_login",
+      `width=${width},height=${height},left=${left},top=${top},toolbar=no,menubar=no`
+    );
+
+    // Listen for the popup to send tokens back
+    const handleMessage = (event: MessageEvent) => {
+      if (event.data?.type === "steam-auth-callback") {
+        const { access_token, refresh_token } = event.data;
+        if (access_token && refresh_token) {
+          supabase.auth
+            .setSession({ access_token, refresh_token })
+            .then(({ error }) => {
+              if (error) {
+                console.error("Error setting session:", error);
+              }
+            });
+        }
+        window.removeEventListener("message", handleMessage);
+      }
+    };
+    window.addEventListener("message", handleMessage);
   };
 
   return (

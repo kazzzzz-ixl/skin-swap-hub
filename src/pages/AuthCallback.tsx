@@ -29,6 +29,21 @@ const AuthCallback = () => {
     const refreshToken = params.get("refresh_token");
 
     if (accessToken && refreshToken) {
+      // If opened as a popup, send tokens back to the opener window
+      if (window.opener && !window.opener.closed) {
+        window.opener.postMessage(
+          {
+            type: "steam-auth-callback",
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          },
+          window.location.origin
+        );
+        window.close();
+        return;
+      }
+
+      // Fallback: set session directly (if not in a popup)
       supabase.auth
         .setSession({
           access_token: accessToken,
