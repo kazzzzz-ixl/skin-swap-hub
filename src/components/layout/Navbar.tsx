@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, User, ShoppingBag, RefreshCw, LogOut, Wallet, ChevronDown } from "lucide-react";
+import { Menu, X, User, ShoppingBag, RefreshCw, LogOut, Wallet, ChevronDown, Settings } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import {
@@ -97,6 +97,12 @@ const Navbar = () => {
                       </p>
                     </div>
                     <DropdownMenuSeparator />
+                    <DropdownMenuItem asChild>
+                      <Link to="/settings" className="cursor-pointer">
+                        <Settings className="h-4 w-4 mr-2" />
+                        Settings
+                      </Link>
+                    </DropdownMenuItem>
                     <DropdownMenuItem asChild>
                       <Link to="/trade-url-guide" className="cursor-pointer">
                         Set Trade URL
