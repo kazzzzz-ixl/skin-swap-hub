@@ -68,19 +68,23 @@ Deno.serve(async (req) => {
       );
     }
 
+    const STEAM_API_KEY = Deno.env.get("STEAM_API_KEY");
+    if (!STEAM_API_KEY) {
+      console.error("STEAM_API_KEY not configured");
+      return new Response(
+        JSON.stringify({ error: "config_error", message: "Steam API key not configured on server." }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     console.log(`Fetching CS2 inventory for Steam ID: ${steam_id}`);
 
-    // Fetch CS2 inventory (appid 730, contextid 2)
-    const inventoryUrl = `https://steamcommunity.com/inventory/${steam_id}/730/2?l=english&count=5000`;
+    // Use official Steam Web API (reliable from server-side, unlike steamcommunity.com)
+    const inventoryUrl = `https://api.steampowered.com/IEconService/GetInventoryItemsWithDescriptions/v1/?key=${STEAM_API_KEY}&steamid=${steam_id}&appid=730&contextid=2&count=5000&get_descriptions=1`;
     let inventoryResponse;
 
     try {
-      inventoryResponse = await fetch(inventoryUrl, {
-        headers: {
-          "User-Agent":
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-        },
-      });
+      inventoryResponse = await fetch(inventoryUrl);
     } catch (fetchErr) {
       console.error("Failed to reach Steam:", fetchErr);
       return new Response(
@@ -89,23 +93,21 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Private profile check
-    if (inventoryResponse.status === 403 || inventoryResponse.status === 401) {
-      console.log("Profile is private (HTTP status)");
-      return new Response(
-        JSON.stringify({
-          error: "private_profile",
-          message:
-            "Your Steam inventory is private. Please make your Steam profile and game details public so we can display your inventory.",
-          items: [],
-        }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
     if (!inventoryResponse.ok) {
       const errText = await inventoryResponse.text();
       console.error(`Steam API error ${inventoryResponse.status}:`, errText);
+
+      if (inventoryResponse.status === 403) {
+        return new Response(
+          JSON.stringify({
+            error: "private_profile",
+            message: "Your Steam inventory is private. Please make your Steam profile and game details public so we can display your inventory.",
+            items: [],
+          }),
+          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
       return new Response(
         JSON.stringify({ error: "steam_error", message: "Failed to fetch inventory from Steam." }),
         { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -114,26 +116,22 @@ Deno.serve(async (req) => {
 
     let inventoryData;
     try {
-      inventoryData = await inventoryResponse.json();
+      const raw = await inventoryResponse.json();
+      inventoryData = raw.response || {};
     } catch {
-      console.log("Could not parse inventory JSON — likely private profile");
+      console.log("Could not parse inventory JSON");
       return new Response(
-        JSON.stringify({
-          error: "private_profile",
-          message:
-            "Your Steam inventory appears to be private. Please make your profile and inventory visibility public.",
-          items: [],
-        }),
+        JSON.stringify({ error: "private_profile", message: "Your Steam inventory appears to be private. Please make your profile and inventory visibility public.", items: [] }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    if (inventoryData.success === false || (!inventoryData.assets && !inventoryData.descriptions)) {
+    // Check for private/empty inventory
+    if (!inventoryData.assets && !inventoryData.descriptions) {
       return new Response(
         JSON.stringify({
           error: "private_profile",
-          message:
-            "Your Steam inventory is private or empty. Please make your Steam profile and game details public to use this feature.",
+          message: "Your Steam inventory is private or empty. Please make your Steam profile and game details public to use this feature.",
           items: [],
         }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
