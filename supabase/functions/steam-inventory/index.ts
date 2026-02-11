@@ -79,18 +79,31 @@ Deno.serve(async (req) => {
 
     console.log(`Fetching CS2 inventory for Steam ID: ${steam_id}`);
 
-    // Use official Steam Web API (reliable from server-side, unlike steamcommunity.com)
-    const inventoryUrl = `https://api.steampowered.com/IEconService/GetInventoryItemsWithDescriptions/v1/?key=${STEAM_API_KEY}&steamid=${steam_id}&appid=730&contextid=2&count=5000&get_descriptions=1`;
+    // Use steamcommunity.com inventory endpoint (works without partner API key)
+    // Try multiple approaches for reliability
+    const inventoryUrl = `https://steamcommunity.com/inventory/${steam_id}/730/2?l=english&count=5000`;
     let inventoryResponse;
 
     try {
-      inventoryResponse = await fetch(inventoryUrl);
+      inventoryResponse = await fetch(inventoryUrl, {
+        headers: {
+          "Accept": "application/json",
+          "Accept-Language": "en-US,en;q=0.9",
+        },
+      });
     } catch (fetchErr) {
-      console.error("Failed to reach Steam:", fetchErr);
-      return new Response(
-        JSON.stringify({ error: "steam_unavailable", message: "Could not reach Steam servers. Please try again later." }),
-        { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      console.error("steamcommunity.com failed, trying API fallback:", fetchErr);
+      // Fallback to IEconService (works if user has partner key)
+      const fallbackUrl = `https://api.steampowered.com/IEconService/GetInventoryItemsWithDescriptions/v1/?key=${STEAM_API_KEY}&steamid=${steam_id}&appid=730&contextid=2&count=5000&get_descriptions=1`;
+      try {
+        inventoryResponse = await fetch(fallbackUrl);
+      } catch (fetchErr2) {
+        console.error("Both endpoints failed:", fetchErr2);
+        return new Response(
+          JSON.stringify({ error: "steam_unavailable", message: "Could not reach Steam servers. Please try again later." }),
+          { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
     }
 
     if (!inventoryResponse.ok) {
@@ -114,26 +127,36 @@ Deno.serve(async (req) => {
       );
     }
 
-    let inventoryData;
+    let inventoryData: any;
     try {
       const raw = await inventoryResponse.json();
-      inventoryData = raw.response || {};
+      console.log("Raw response keys:", JSON.stringify(Object.keys(raw)));
+      // steamcommunity.com puts assets/descriptions at top level
+      // IEconService puts them under .response
+      if (raw.response) {
+        inventoryData = raw.response;
+      } else {
+        inventoryData = raw;
+      }
     } catch {
-      console.log("Could not parse inventory JSON");
+      console.log("Could not parse inventory JSON — likely private profile");
       return new Response(
         JSON.stringify({ error: "private_profile", message: "Your Steam inventory appears to be private. Please make your profile and inventory visibility public.", items: [] }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Check for private/empty inventory
+    // steamcommunity.com returns {success: false} for private profiles
+    if (inventoryData.success === false) {
+      return new Response(
+        JSON.stringify({ error: "private_profile", message: "Your Steam inventory is private. Please set your inventory to Public in Steam Privacy Settings.", items: [] }),
+        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     if (!inventoryData.assets && !inventoryData.descriptions) {
       return new Response(
-        JSON.stringify({
-          error: "private_profile",
-          message: "Your Steam inventory is private or empty. Please make your Steam profile and game details public to use this feature.",
-          items: [],
-        }),
+        JSON.stringify({ items: [], total: 0, pricesMatched: 0, message: "Your CS2 inventory is empty." }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
