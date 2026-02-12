@@ -53,6 +53,208 @@ function generateApproxFloat(wear: string): number {
   return parseFloat((Math.random() * (max - min) + min).toFixed(6));
 }
 
+function parseInventoryItems(assets: any[], descriptions: any[]) {
+  const descMap = new Map<string, any>();
+  for (const desc of descriptions) {
+    descMap.set(`${desc.classid}_${desc.instanceid}`, desc);
+  }
+
+  const items: any[] = [];
+
+  for (const asset of assets) {
+    const desc = descMap.get(`${asset.classid}_${asset.instanceid}`);
+    if (!desc) continue;
+
+    const typeTag = desc.tags?.find((t: any) => t.category === "Type");
+    const exteriorTag = desc.tags?.find((t: any) => t.category === "Exterior");
+    const rarityTag = desc.tags?.find((t: any) => t.category === "Rarity");
+    const qualityTag = desc.tags?.find((t: any) => t.category === "Quality");
+
+    const category = typeTag ? CATEGORY_MAP[typeTag.internal_name] : undefined;
+    if (!exteriorTag && !category) continue;
+    if (!exteriorTag && category !== "knives" && category !== "gloves") continue;
+
+    const rarity = rarityTag ? RARITY_MAP[rarityTag.internal_name] || "milspec" : "milspec";
+    const wearShort = exteriorTag ? WEAR_MAP[exteriorTag.localized_tag_name] || "FT" : undefined;
+    const itemCategory = category || "rifles";
+    const isStatTrak =
+      qualityTag?.internal_name === "strange" || (desc.name || "").includes("StatTrak™");
+
+    const cleanName = (desc.name || "")
+      .replace("★ StatTrak™ ", "")
+      .replace("StatTrak™ ", "")
+      .replace("★ ", "");
+    const nameParts = cleanName.split(" | ");
+    const weapon = nameParts[0] || "";
+    const skinName = nameParts[1]?.replace(/ \(.*\)$/, "") || "";
+
+    const imageUrl = `${STEAM_CDN}${desc.icon_url_large || desc.icon_url}`;
+
+    items.push({
+      id: asset.assetid,
+      name: desc.name,
+      weapon,
+      skinName,
+      wear: wearShort || "FT",
+      rarity,
+      statTrak: isStatTrak,
+      float: wearShort ? generateApproxFloat(wearShort) : undefined,
+      tradable: desc.tradable === 1,
+      tradeLockDays: desc.tradable === 1 ? 0 : 7,
+      image: imageUrl,
+      marketHashName: desc.market_hash_name || "",
+      category: itemCategory,
+      price: 0,
+    });
+  }
+
+  return items;
+}
+
+async function enrichPrices(items: any[]) {
+  if (items.length === 0) return items;
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 20000);
+    const priceRes = await fetch("https://prices.csgotrader.app/latest/prices_v6.json", {
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+
+    if (!priceRes.ok) return items;
+
+    const priceData = await priceRes.json();
+    let matched = 0;
+
+    for (const item of items) {
+      const pd = priceData[item.marketHashName];
+      if (pd) {
+        const steamPrice =
+          pd.steam?.last_24h || pd.steam?.last_7d || pd.steam?.last_30d || pd.steam?.last_90d;
+        const buffPrice = pd.buff163?.starting_at?.price;
+        const price = steamPrice || buffPrice || 0;
+        if (price > 0) {
+          item.price = price;
+          matched++;
+        }
+      }
+    }
+    console.log(`Matched prices for ${matched}/${items.length} items`);
+  } catch (e) {
+    console.log("Price enrichment failed:", e);
+  }
+
+  return items;
+}
+
+async function fetchInventoryFromSteam(steamId: string, apiKey: string) {
+  console.log(`Fetching inventory for: ${steamId}`);
+
+  // Approach 1: Try steamcommunity.com with different URL formats
+  const urls = [
+    `https://steamcommunity.com/inventory/${steamId}/730/2?l=english&count=75`,
+    `https://steamcommunity.com/profiles/${steamId}/inventory/json/730/2?l=english`,
+  ];
+  
+  for (const url of urls) {
+    try {
+      console.log(`Trying: ${url}`);
+      const res = await fetch(url, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/json,*/*;q=0.8",
+          "Accept-Language": "en-US,en;q=0.9",
+          "Cache-Control": "no-cache",
+          "Pragma": "no-cache",
+        },
+        redirect: "follow",
+      });
+
+      console.log(`Response status: ${res.status}, content-type: ${res.headers.get("content-type")}`);
+
+      if (res.status === 403) {
+        return { items: [], isPrivate: true, error: null };
+      }
+
+      if (res.ok) {
+        const text = await res.text();
+        console.log(`Response body preview: ${text.substring(0, 200)}`);
+        
+        let data: any;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          console.log("Not JSON, skipping this URL");
+          continue;
+        }
+
+        if (data.success === false) {
+          return { items: [], isPrivate: true, error: null };
+        }
+
+        // Old format uses rgInventory/rgDescriptions, new format uses assets/descriptions
+        const assets = data.assets || [];
+        const descriptions = data.descriptions || [];
+        
+        if (assets.length === 0 && descriptions.length === 0) {
+          // Try old format
+          if (data.rgInventory && data.rgDescriptions) {
+            console.log("Found old-format inventory data");
+            const oldAssets = Object.values(data.rgInventory) as any[];
+            const oldDescs = Object.values(data.rgDescriptions) as any[];
+            if (oldAssets.length > 0) {
+              const items = parseInventoryItems(oldAssets, oldDescs);
+              return { items, isPrivate: false, error: null };
+            }
+          }
+          continue;
+        }
+
+        console.log(`Got ${assets.length} assets, ${descriptions.length} descriptions`);
+        const items = parseInventoryItems(assets, descriptions);
+        return { items, isPrivate: false, error: null };
+      }
+
+      const errBody = await res.text();
+      console.log(`Error body: ${errBody.substring(0, 200)}`);
+    } catch (err) {
+      console.log(`URL failed: ${err}`);
+    }
+  }
+
+  // Approach 2: Steam Web API (IEconService - needs publisher key)
+  const apiUrl = `https://api.steampowered.com/IEconService/GetInventoryItemsWithDescriptions/v1/?key=${apiKey}&steamid=${steamId}&appid=730&contextid=2&count=5000&get_descriptions=1`;
+  
+  try {
+    const res = await fetch(apiUrl);
+    console.log(`IEconService responded with status: ${res.status}`);
+    if (!res.ok) {
+      const errText = await res.text();
+      console.error(`IEconService error body: ${errText}`);
+      return { items: [], isPrivate: false, error: `Steam API returned ${res.status}` };
+    }
+
+    const data = await res.json();
+    const response = data.response || {};
+    console.log(`IEconService response keys: ${JSON.stringify(Object.keys(response))}, total_inventory_count: ${response.total_inventory_count}`);
+
+    if (!response.assets && !response.descriptions) {
+      // total_inventory_count > 0 but no assets = private inventory
+      if (Object.keys(response).length === 0 || response.total_inventory_count === undefined) {
+        return { items: [], isPrivate: true, error: null };
+      }
+      return { items: [], isPrivate: false, error: null };
+    }
+
+    const items = parseInventoryItems(response.assets || [], response.descriptions || []);
+    return { items, isPrivate: false, error: null };
+  } catch (err) {
+    console.error("Both Steam endpoints failed:", err);
+    return { items: [], isPrivate: false, error: "Could not reach Steam servers" };
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
@@ -70,207 +272,38 @@ Deno.serve(async (req) => {
 
     const STEAM_API_KEY = Deno.env.get("STEAM_API_KEY");
     if (!STEAM_API_KEY) {
-      console.error("STEAM_API_KEY not configured");
       return new Response(
-        JSON.stringify({ error: "config_error", message: "Steam API key not configured on server." }),
+        JSON.stringify({ error: "config_error", message: "Steam API key not configured." }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    console.log(`Fetching CS2 inventory for Steam ID: ${steam_id}`);
+    const { items, isPrivate, error } = await fetchInventoryFromSteam(steam_id, STEAM_API_KEY);
 
-    // Use steamcommunity.com inventory endpoint (works without partner API key)
-    // Try multiple approaches for reliability
-    const inventoryUrl = `https://steamcommunity.com/inventory/${steam_id}/730/2?l=english&count=5000`;
-    let inventoryResponse;
-
-    try {
-      inventoryResponse = await fetch(inventoryUrl, {
-        headers: {
-          "Accept": "application/json",
-          "Accept-Language": "en-US,en;q=0.9",
-        },
-      });
-    } catch (fetchErr) {
-      console.error("steamcommunity.com failed, trying API fallback:", fetchErr);
-      // Fallback to IEconService (works if user has partner key)
-      const fallbackUrl = `https://api.steampowered.com/IEconService/GetInventoryItemsWithDescriptions/v1/?key=${STEAM_API_KEY}&steamid=${steam_id}&appid=730&contextid=2&count=5000&get_descriptions=1`;
-      try {
-        inventoryResponse = await fetch(fallbackUrl);
-      } catch (fetchErr2) {
-        console.error("Both endpoints failed:", fetchErr2);
-        return new Response(
-          JSON.stringify({ error: "steam_unavailable", message: "Could not reach Steam servers. Please try again later." }),
-          { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-    }
-
-    if (!inventoryResponse.ok) {
-      const errText = await inventoryResponse.text();
-      console.error(`Steam API error ${inventoryResponse.status}:`, errText);
-
-      if (inventoryResponse.status === 403) {
-        return new Response(
-          JSON.stringify({
-            error: "private_profile",
-            message: "Your Steam inventory is private. Please make your Steam profile and game details public so we can display your inventory.",
-            items: [],
-          }),
-          { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-        );
-      }
-
+    if (error) {
       return new Response(
-        JSON.stringify({ error: "steam_error", message: "Failed to fetch inventory from Steam." }),
+        JSON.stringify({ error: "steam_error", message: error }),
         { status: 502, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    let inventoryData: any;
-    try {
-      const raw = await inventoryResponse.json();
-      console.log("Raw response keys:", JSON.stringify(Object.keys(raw)));
-      // steamcommunity.com puts assets/descriptions at top level
-      // IEconService puts them under .response
-      if (raw.response) {
-        inventoryData = raw.response;
-      } else {
-        inventoryData = raw;
-      }
-    } catch {
-      console.log("Could not parse inventory JSON — likely private profile");
+    if (isPrivate) {
       return new Response(
-        JSON.stringify({ error: "private_profile", message: "Your Steam inventory appears to be private. Please make your profile and inventory visibility public.", items: [] }),
+        JSON.stringify({
+          error: "private_profile",
+          message: "Your Steam inventory is private. Please set your inventory visibility to Public in Steam Privacy Settings.",
+          items: [],
+        }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // steamcommunity.com returns {success: false} for private profiles
-    if (inventoryData.success === false) {
-      return new Response(
-        JSON.stringify({ error: "private_profile", message: "Your Steam inventory is private. Please set your inventory to Public in Steam Privacy Settings.", items: [] }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    if (!inventoryData.assets && !inventoryData.descriptions) {
-      return new Response(
-        JSON.stringify({ items: [], total: 0, pricesMatched: 0, message: "Your CS2 inventory is empty." }),
-        { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
-    }
-
-    const assets: any[] = inventoryData.assets || [];
-    const descriptions: any[] = inventoryData.descriptions || [];
-
-    // Build description lookup by classid_instanceid
-    const descMap = new Map<string, any>();
-    for (const desc of descriptions) {
-      descMap.set(`${desc.classid}_${desc.instanceid}`, desc);
-    }
-
-    // Parse items
-    const items: any[] = [];
-    const marketNames = new Set<string>();
-
-    for (const asset of assets) {
-      const desc = descMap.get(`${asset.classid}_${asset.instanceid}`);
-      if (!desc) continue;
-
-      const typeTag = desc.tags?.find((t: any) => t.category === "Type");
-      const exteriorTag = desc.tags?.find((t: any) => t.category === "Exterior");
-      const rarityTag = desc.tags?.find((t: any) => t.category === "Rarity");
-      const qualityTag = desc.tags?.find((t: any) => t.category === "Quality");
-
-      // Only include weapon skins — items that have an exterior tag or are knives/gloves
-      const category = typeTag ? CATEGORY_MAP[typeTag.internal_name] : undefined;
-      if (!exteriorTag && !category) continue;
-      if (!exteriorTag && category !== "knives" && category !== "gloves") continue;
-
-      const rarity = rarityTag ? RARITY_MAP[rarityTag.internal_name] || "milspec" : "milspec";
-      const wearShort = exteriorTag ? WEAR_MAP[exteriorTag.localized_tag_name] || "FT" : undefined;
-      const itemCategory = category || "rifles";
-      const isStatTrak =
-        qualityTag?.internal_name === "strange" || (desc.name || "").includes("StatTrak™");
-
-      // Parse weapon and skin name
-      const cleanName = (desc.name || "")
-        .replace("★ StatTrak™ ", "")
-        .replace("StatTrak™ ", "")
-        .replace("★ ", "");
-      const nameParts = cleanName.split(" | ");
-      const weapon = nameParts[0] || "";
-      const skinName = nameParts[1]?.replace(/ \(.*\)$/, "") || "";
-
-      const imageUrl = `${STEAM_CDN}${desc.icon_url_large || desc.icon_url}`;
-
-      if (desc.market_hash_name) {
-        marketNames.add(desc.market_hash_name);
-      }
-
-      items.push({
-        id: asset.assetid,
-        name: desc.name,
-        weapon,
-        skinName,
-        wear: wearShort || "FT",
-        rarity,
-        statTrak: isStatTrak,
-        float: wearShort ? generateApproxFloat(wearShort) : undefined,
-        tradable: desc.tradable === 1,
-        tradeLockDays: desc.tradable === 1 ? 0 : 7,
-        image: imageUrl,
-        marketHashName: desc.market_hash_name || "",
-        category: itemCategory,
-        price: 0,
-      });
-    }
-
-    console.log(`Parsed ${items.length} skin items from ${assets.length} total assets`);
-
-    // Fetch bulk prices from csgotrader (free, updated daily, all CS2 prices in one file)
-    let priceData: Record<string, any> = {};
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 20000);
-      const priceRes = await fetch("https://prices.csgotrader.app/latest/prices_v6.json", {
-        signal: controller.signal,
-      });
-      clearTimeout(timeout);
-      if (priceRes.ok) {
-        priceData = await priceRes.json();
-        console.log(`Loaded price data with ${Object.keys(priceData).length} entries`);
-      } else {
-        console.log(`Price API returned status ${priceRes.status}`);
-      }
-    } catch (e) {
-      console.log("Bulk price fetch failed or timed out, continuing without prices:", e);
-    }
-
-    // Apply prices to items
-    let pricesMatched = 0;
-    for (const item of items) {
-      const pd = priceData[item.marketHashName];
-      if (pd) {
-        const steamPrice =
-          pd.steam?.last_24h || pd.steam?.last_7d || pd.steam?.last_30d || pd.steam?.last_90d;
-        const buffPrice = pd.buff163?.starting_at?.price;
-        const price = steamPrice || buffPrice || 0;
-        if (price > 0) {
-          item.price = price;
-          pricesMatched++;
-        }
-      }
-    }
-
-    console.log(`Matched prices for ${pricesMatched}/${items.length} items`);
-
-    // Sort by price descending
-    items.sort((a: any, b: any) => b.price - a.price);
+    // Enrich with prices
+    const enrichedItems = await enrichPrices(items);
+    enrichedItems.sort((a: any, b: any) => b.price - a.price);
 
     return new Response(
-      JSON.stringify({ items, total: items.length, pricesMatched }),
+      JSON.stringify({ items: enrichedItems, total: enrichedItems.length }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err) {
