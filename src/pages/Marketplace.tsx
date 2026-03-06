@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import SkinCard from "@/components/trade/SkinCard";
-import { siteInventory, getDisplayPrice } from "@/data/mockSkins";
+import { useSiteInventory } from "@/hooks/useSiteInventory";
 import { Link } from "react-router-dom";
+import { Loader2 } from "lucide-react";
 
 const Marketplace = () => {
   const [search, setSearch] = useState("");

@@ -2,9 +2,9 @@ import { useState, useMemo, useCallback } from "react";
 import Navbar from "@/components/layout/Navbar";
 import InventoryPanel from "@/components/trade/InventoryPanel";
 import TradeSummary from "@/components/trade/TradeSummary";
-import { siteInventory } from "@/data/mockSkins";
 import { useAuth } from "@/hooks/useAuth";
 import { useInventory } from "@/hooks/useInventory";
+import { useSiteInventory } from "@/hooks/useSiteInventory";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
