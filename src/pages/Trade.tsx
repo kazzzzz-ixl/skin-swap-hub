@@ -2,9 +2,9 @@ import { useState, useMemo, useCallback } from "react";
 import Navbar from "@/components/layout/Navbar";
 import InventoryPanel from "@/components/trade/InventoryPanel";
 import TradeSummary from "@/components/trade/TradeSummary";
-import { siteInventory } from "@/data/mockSkins";
 import { useAuth } from "@/hooks/useAuth";
 import { useInventory } from "@/hooks/useInventory";
+import { useSiteInventory } from "@/hooks/useSiteInventory";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
@@ -17,6 +17,12 @@ const Trade = () => {
     isPrivate,
     refetch,
   } = useInventory();
+  const {
+    items: siteItems,
+    loading: siteLoading,
+    error: siteError,
+    refetch: refetchSite,
+  } = useSiteInventory();
 
   const [selectedUserSkins, setSelectedUserSkins] = useState<string[]>([]);
   const [selectedSiteSkins, setSelectedSiteSkins] = useState<string[]>([]);
@@ -46,7 +52,7 @@ const Trade = () => {
   const siteTotal = useMemo(
     () =>
       selectedSiteSkins.reduce((sum, id) => {
-        const skin = siteInventory.find((s) => s.id === id);
+        const skin = siteItems.find((s) => s.id === id);
         return sum + (skin?.price || 0);
       }, 0),
     [selectedSiteSkins]
@@ -66,7 +72,7 @@ const Trade = () => {
       });
 
       const selectedSiteItems = selectedSiteSkins.map((id) => {
-        const skin = siteInventory.find((s) => s.id === id);
+        const skin = siteItems.find((s) => s.id === id);
         return { id, assetId: id, name: skin?.name, price: skin?.price || 0 };
       });
 
@@ -167,11 +173,14 @@ const Trade = () => {
             <InventoryPanel
               title="Our Inventory"
               subtitle="Select items you want to receive"
-              skins={siteInventory}
+              skins={siteItems}
               selectedSkins={selectedSiteSkins}
               onToggleSkin={toggleSiteSkin}
               totalValue={siteTotal}
               side="right"
+              loading={siteLoading}
+              error={siteError}
+              onRefresh={refetchSite}
             />
           </div>
         </div>
