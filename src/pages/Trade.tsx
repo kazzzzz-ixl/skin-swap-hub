@@ -26,6 +26,7 @@ const Trade = () => {
 
   const [selectedUserSkins, setSelectedUserSkins] = useState<string[]>([]);
   const [selectedSiteSkins, setSelectedSiteSkins] = useState<string[]>([]);
+  const [tradeLoading, setTradeLoading] = useState(false);
 
   const toggleUserSkin = (id: string) => {
     setSelectedUserSkins((prev) =>
