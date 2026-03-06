@@ -114,36 +114,115 @@ function parseInventoryItems(assets: any[], descriptions: any[]) {
 async function enrichPrices(items: any[]) {
   if (items.length === 0) return items;
 
-  try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 20000);
-    const priceRes = await fetch("https://prices.csgotrader.app/latest/prices_v6.json", {
-      signal: controller.signal,
-    });
-    clearTimeout(timeout);
+  // Try multiple price sources in order of preference
+  const priceSources = [
+    "https://raw.githubusercontent.com/nicksanders/csgo-steam-prices/master/prices.json",
+    "https://csgobackpack.net/api/GetItemsList/v2/?no_details=true",
+  ];
 
-    if (!priceRes.ok) return items;
+  // Approach: Use Steam market price check per-item as fallback
+  // First try bulk sources, then individual lookups
+  let priceData: Record<string, any> | null = null;
+  let sourceUsed = "";
 
-    const priceData = await priceRes.json();
+  for (const url of priceSources) {
+    try {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 15000);
+      const res = await fetch(url, {
+        signal: controller.signal,
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          "Accept": "application/json",
+        },
+      });
+      clearTimeout(timeout);
+
+      if (!res.ok) continue;
+
+      const contentType = res.headers.get("content-type") || "";
+      if (!contentType.includes("json") && !contentType.includes("octet")) {
+        const text = await res.text();
+        if (text.startsWith("<")) continue; // HTML response
+        try {
+          priceData = JSON.parse(text);
+        } catch {
+          continue;
+        }
+      } else {
+        priceData = await res.json();
+      }
+
+      if (priceData && typeof priceData === "object") {
+        sourceUsed = url;
+        break;
+      }
+    } catch (e) {
+      console.log(`Price source ${url} failed:`, e);
+    }
+  }
+
+  // If bulk source worked, match prices
+  if (priceData) {
     let matched = 0;
-
     for (const item of items) {
-      const pd = priceData[item.marketHashName];
+      // Handle different data formats
+      const key = item.marketHashName;
+      const pd = priceData[key];
       if (pd) {
-        const steamPrice =
-          pd.steam?.last_24h || pd.steam?.last_7d || pd.steam?.last_30d || pd.steam?.last_90d;
-        const buffPrice = pd.buff163?.starting_at?.price;
-        const price = steamPrice || buffPrice || 0;
+        let price = 0;
+        if (typeof pd === "number") {
+          price = pd;
+        } else if (typeof pd === "object") {
+          price = pd.price || pd.median_price || pd.lowest_price || 
+                  pd.steam?.last_24h || pd.steam?.last_7d || pd.steam?.last_30d || 0;
+        }
         if (price > 0) {
           item.price = price;
           matched++;
         }
       }
     }
-    console.log(`Matched prices for ${matched}/${items.length} items`);
-  } catch (e) {
-    console.log("Price enrichment failed:", e);
+    console.log(`Matched prices for ${matched}/${items.length} items from ${sourceUsed}`);
   }
+
+  // Fallback: Use Steam Community Market API for unpriced items
+  const unpricedItems = items.filter(i => !i.price || i.price === 0);
+  if (unpricedItems.length > 0 && unpricedItems.length <= 30) {
+    console.log(`Fetching individual prices for ${unpricedItems.length} items`);
+    const pricePromises = unpricedItems.map(async (item) => {
+      try {
+        const encodedName = encodeURIComponent(item.marketHashName);
+        const url = `https://steamcommunity.com/market/priceoverview/?appid=730&currency=1&market_hash_name=${encodedName}`;
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(url, {
+          signal: controller.signal,
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+          },
+        });
+        clearTimeout(timeout);
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success) {
+            const priceStr = data.lowest_price || data.median_price || "";
+            const price = parseFloat(priceStr.replace(/[^0-9.]/g, ""));
+            if (price > 0) {
+              item.price = price;
+            }
+          }
+        }
+      } catch {}
+      // Rate limit: small delay between requests
+      await new Promise(r => setTimeout(r, 200));
+    });
+    
+    await Promise.all(pricePromises);
+  }
+
+  const finalMatched = items.filter(i => i.price > 0).length;
+  console.log(`Final pricing: ${finalMatched}/${items.length} items have prices`);
 
   return items;
 }
