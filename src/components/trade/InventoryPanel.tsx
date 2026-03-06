@@ -22,6 +22,7 @@ interface InventoryPanelProps {
   onRefresh?: () => void;
   requiresAuth?: boolean;
   onSignIn?: () => void;
+  extraCard?: ReactNode;
 }
 
 const InventoryPanel = ({
