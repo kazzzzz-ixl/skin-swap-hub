@@ -17,10 +17,15 @@ const Trade = () => {
     isPrivate,
     refetch,
   } = useInventory();
+  const {
+    items: siteItems,
+    loading: siteLoading,
+    error: siteError,
+    refetch: refetchSite,
+  } = useSiteInventory();
 
   const [selectedUserSkins, setSelectedUserSkins] = useState<string[]>([]);
   const [selectedSiteSkins, setSelectedSiteSkins] = useState<string[]>([]);
-  const [tradeLoading, setTradeLoading] = useState(false);
 
   const toggleUserSkin = (id: string) => {
     setSelectedUserSkins((prev) =>
