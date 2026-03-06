@@ -39,6 +39,7 @@ const InventoryPanel = ({
   onRefresh,
   requiresAuth,
   onSignIn,
+  extraCard,
 }: InventoryPanelProps) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<"price-desc" | "price-asc" | "name">("price-desc");
