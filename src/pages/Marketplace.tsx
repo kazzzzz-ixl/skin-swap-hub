@@ -35,7 +35,7 @@ const Marketplace = () => {
     });
 
     return result;
-  }, [search, sortBy, categoryFilter, wearFilter, rarityFilter]);
+  }, [siteInventory, search, sortBy, categoryFilter, wearFilter, rarityFilter]);
 
   const totalValue = filteredSkins.reduce((sum, s) => sum + s.price, 0);
 
