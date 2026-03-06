@@ -165,6 +165,7 @@ const Trade = () => {
               tradeLoading={tradeLoading}
               requiresAuth={!user}
               onSignIn={signInWithSteam}
+              balance={user ? (profile?.balance ?? 0) : undefined}
             />
           </div>
 

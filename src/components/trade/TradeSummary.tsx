@@ -13,6 +13,7 @@ interface TradeSummaryProps {
   tradeLoading?: boolean;
   requiresAuth?: boolean;
   onSignIn?: () => void;
+  balance?: number;
 }
 
 const TradeSummary = ({
