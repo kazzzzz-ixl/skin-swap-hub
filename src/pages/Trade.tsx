@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from "react";
 import Navbar from "@/components/layout/Navbar";
 import InventoryPanel from "@/components/trade/InventoryPanel";
 import TradeSummary from "@/components/trade/TradeSummary";
+import BalanceCard from "@/components/trade/BalanceCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useInventory } from "@/hooks/useInventory";
 import { useSiteInventory } from "@/hooks/useSiteInventory";
