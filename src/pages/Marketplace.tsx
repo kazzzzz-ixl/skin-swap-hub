@@ -137,19 +137,35 @@ const Marketplace = () => {
             </Select>
           </div>
 
-          {/* Skin grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
-            {filteredSkins.map((skin) => (
-              <SkinCard key={skin.id} skin={skin} showTradeLock />
-            ))}
-          </div>
-
-          {filteredSkins.length === 0 && (
+          {siteLoading ? (
+            <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
+              <Loader2 className="h-12 w-12 animate-spin text-primary mb-4" />
+              <p className="text-lg font-medium">Loading inventory...</p>
+              <p className="text-sm">Fetching skins & prices from Steam</p>
+            </div>
+          ) : siteError ? (
             <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
               <Search className="h-12 w-12 mb-4 opacity-40" />
-              <p className="text-lg font-medium">No skins match your filters</p>
-              <p className="text-sm">Try adjusting your search or filter criteria</p>
+              <p className="text-lg font-medium">Failed to load inventory</p>
+              <p className="text-sm">{siteError}</p>
             </div>
+          ) : (
+            <>
+              {/* Skin grid */}
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-8 gap-3">
+                {filteredSkins.map((skin) => (
+                  <SkinCard key={skin.id} skin={skin} showTradeLock />
+                ))}
+              </div>
+
+              {filteredSkins.length === 0 && (
+                <div className="flex flex-col items-center justify-center py-20 text-muted-foreground">
+                  <Search className="h-12 w-12 mb-4 opacity-40" />
+                  <p className="text-lg font-medium">No skins match your filters</p>
+                  <p className="text-sm">Try adjusting your search or filter criteria</p>
+                </div>
+              )}
+            </>
           )}
         </div>
       </main>
