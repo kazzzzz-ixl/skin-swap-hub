@@ -12,6 +12,7 @@ import { Link } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 
 const Marketplace = () => {
+  const { items: siteInventory, loading: siteLoading, error: siteError } = useSiteInventory();
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<"price-desc" | "price-asc" | "name">("price-desc");
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
