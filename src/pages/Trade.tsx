@@ -51,14 +51,21 @@ const Trade = () => {
     [selectedUserSkins, userItems]
   );
 
+  const balanceAmount = profile?.balance ?? 0;
+
   const siteTotal = useMemo(
-    () =>
-      selectedSiteSkins.reduce((sum, id) => {
+    () => {
+      const itemsTotal = selectedSiteSkins.reduce((sum, id) => {
         const skin = siteItems.find((s) => s.id === id);
         return sum + (skin?.price || 0);
-      }, 0),
-    [selectedSiteSkins]
+      }, 0);
+      return itemsTotal;
+    },
+    [selectedSiteSkins, siteItems]
   );
+
+  // When balance card is selected, it adds to userTotal (what user offers)
+  const effectiveUserTotal = userTotal + (useBalance ? balanceAmount : 0);
 
   const executeTrade = useCallback(async () => {
     if (!user) {
