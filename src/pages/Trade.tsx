@@ -164,21 +164,30 @@ const Trade = () => {
         <div className="h-[calc(100vh-4rem)] flex flex-col lg:flex-row">
           {/* Left panel - Your Inventory */}
           <div className="flex-1 border-r border-border/50 flex flex-col min-w-0">
-            <InventoryPanel
-              title="Your Inventory"
-              subtitle="Select items you want to trade away"
-              skins={userItems}
-              selectedSkins={selectedUserSkins}
-              onToggleSkin={toggleUserSkin}
-              totalValue={effectiveUserTotal}
-              side="left"
-              loading={inventoryLoading}
-              error={inventoryError}
-              isPrivate={isPrivate}
-              onRefresh={refetch}
-              requiresAuth={!user}
-              onSignIn={signInWithSteam}
-            />
+             <InventoryPanel
+               title="Your Inventory"
+               subtitle="Select items you want to trade away"
+               skins={userItems}
+               selectedSkins={selectedUserSkins}
+               onToggleSkin={toggleUserSkin}
+               totalValue={effectiveUserTotal}
+               side="left"
+               loading={inventoryLoading}
+               error={inventoryError}
+               isPrivate={isPrivate}
+               onRefresh={refetch}
+               requiresAuth={!user}
+               onSignIn={signInWithSteam}
+               extraCard={
+                 user && balanceAmount > 0 ? (
+                   <BalanceCard
+                     balance={balanceAmount}
+                     selected={useBalance}
+                     onClick={() => setUseBalance(!useBalance)}
+                   />
+                 ) : undefined
+               }
+             />
           </div>
 
           {/* Center - Trade Summary */}
