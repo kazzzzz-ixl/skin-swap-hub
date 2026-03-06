@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, ReactNode } from "react";
 import { Search, SlidersHorizontal, ArrowUpDown, RefreshCw, Loader2, AlertTriangle, ShieldAlert, LogIn } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ interface InventoryPanelProps {
   onRefresh?: () => void;
   requiresAuth?: boolean;
   onSignIn?: () => void;
+  extraCard?: ReactNode;
 }
 
 const InventoryPanel = ({
@@ -38,6 +39,7 @@ const InventoryPanel = ({
   onRefresh,
   requiresAuth,
   onSignIn,
+  extraCard,
 }: InventoryPanelProps) => {
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState<"price-desc" | "price-asc" | "name">("price-desc");
@@ -298,6 +300,7 @@ const InventoryPanel = ({
             ) : (
               <>
                 <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-2.5">
+                  {extraCard}
                   {filteredSkins.map((skin) => (
                     <SkinCard
                       key={skin.id}

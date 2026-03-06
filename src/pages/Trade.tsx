@@ -2,6 +2,7 @@ import { useState, useMemo, useCallback } from "react";
 import Navbar from "@/components/layout/Navbar";
 import InventoryPanel from "@/components/trade/InventoryPanel";
 import TradeSummary from "@/components/trade/TradeSummary";
+import BalanceCard from "@/components/trade/BalanceCard";
 import { useAuth } from "@/hooks/useAuth";
 import { useInventory } from "@/hooks/useInventory";
 import { useSiteInventory } from "@/hooks/useSiteInventory";
@@ -27,6 +28,7 @@ const Trade = () => {
   const [selectedUserSkins, setSelectedUserSkins] = useState<string[]>([]);
   const [selectedSiteSkins, setSelectedSiteSkins] = useState<string[]>([]);
   const [tradeLoading, setTradeLoading] = useState(false);
+  const [useBalance, setUseBalance] = useState(false);
 
   const toggleUserSkin = (id: string) => {
     setSelectedUserSkins((prev) =>
@@ -49,14 +51,21 @@ const Trade = () => {
     [selectedUserSkins, userItems]
   );
 
+  const balanceAmount = profile?.balance ?? 0;
+
   const siteTotal = useMemo(
-    () =>
-      selectedSiteSkins.reduce((sum, id) => {
+    () => {
+      const itemsTotal = selectedSiteSkins.reduce((sum, id) => {
         const skin = siteItems.find((s) => s.id === id);
         return sum + (skin?.price || 0);
-      }, 0),
-    [selectedSiteSkins]
+      }, 0);
+      return itemsTotal;
+    },
+    [selectedSiteSkins, siteItems]
   );
+
+  // When balance card is selected, it adds to userTotal (what user offers)
+  const effectiveUserTotal = userTotal + (useBalance ? balanceAmount : 0);
 
   const executeTrade = useCallback(async () => {
     if (!user) {
@@ -86,6 +95,24 @@ const Trade = () => {
       });
 
       if (error) {
+        // Try to parse the error body for structured errors
+        const errorData = data || {};
+        if (errorData.error === "no_trade_url") {
+          toast.error("Trade URL Required", {
+            description: errorData.message,
+            action: {
+              label: "Set Trade URL",
+              onClick: () => window.open("/trade-url-guide", "_blank"),
+            },
+          });
+          return;
+        } else if (errorData.error === "insufficient_balance") {
+          toast.error("Insufficient Balance", { description: errorData.message });
+          return;
+        } else if (errorData.error) {
+          toast.error("Trade Failed", { description: errorData.message });
+          return;
+        }
         throw new Error(error.message || "Trade request failed");
       }
 
@@ -137,30 +164,39 @@ const Trade = () => {
         <div className="h-[calc(100vh-4rem)] flex flex-col lg:flex-row">
           {/* Left panel - Your Inventory */}
           <div className="flex-1 border-r border-border/50 flex flex-col min-w-0">
-            <InventoryPanel
-              title="Your Inventory"
-              subtitle="Select items you want to trade away"
-              skins={userItems}
-              selectedSkins={selectedUserSkins}
-              onToggleSkin={toggleUserSkin}
-              totalValue={userTotal}
-              side="left"
-              loading={inventoryLoading}
-              error={inventoryError}
-              isPrivate={isPrivate}
-              onRefresh={refetch}
-              requiresAuth={!user}
-              onSignIn={signInWithSteam}
-            />
+             <InventoryPanel
+               title="Your Inventory"
+               subtitle="Select items you want to trade away"
+               skins={userItems}
+               selectedSkins={selectedUserSkins}
+               onToggleSkin={toggleUserSkin}
+               totalValue={effectiveUserTotal}
+               side="left"
+               loading={inventoryLoading}
+               error={inventoryError}
+               isPrivate={isPrivate}
+               onRefresh={refetch}
+               requiresAuth={!user}
+               onSignIn={signInWithSteam}
+               extraCard={
+                 user && balanceAmount > 0 ? (
+                   <BalanceCard
+                     balance={balanceAmount}
+                     selected={useBalance}
+                     onClick={() => setUseBalance(!useBalance)}
+                   />
+                 ) : undefined
+               }
+             />
           </div>
 
           {/* Center - Trade Summary */}
           <div className="w-full lg:w-[280px] border-b lg:border-b-0 lg:border-x border-border/50 bg-gradient-to-b from-card/80 to-background flex flex-col items-center justify-start overflow-y-auto">
-            <TradeSummary
-              userTotal={userTotal}
-              siteTotal={siteTotal}
-              userSelectedCount={selectedUserSkins.length}
-              siteSelectedCount={selectedSiteSkins.length}
+             <TradeSummary
+               userTotal={effectiveUserTotal}
+               siteTotal={siteTotal}
+               userSelectedCount={selectedUserSkins.length + (useBalance ? 1 : 0)}
+               siteSelectedCount={selectedSiteSkins.length}
               onExecuteTrade={executeTrade}
               tradeLoading={tradeLoading}
               requiresAuth={!user}
