@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 
 const Trade = () => {
-  const { user, signInWithSteam, refreshProfile } = useAuth();
+  const { user, profile, signInWithSteam, refreshProfile } = useAuth();
   const {
     items: userItems,
     loading: inventoryLoading,
@@ -165,6 +165,7 @@ const Trade = () => {
               tradeLoading={tradeLoading}
               requiresAuth={!user}
               onSignIn={signInWithSteam}
+              balance={user ? (profile?.balance ?? 0) : undefined}
             />
           </div>
 
