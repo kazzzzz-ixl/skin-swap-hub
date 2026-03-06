@@ -183,11 +183,11 @@ const Trade = () => {
 
           {/* Center - Trade Summary */}
           <div className="w-full lg:w-[280px] border-b lg:border-b-0 lg:border-x border-border/50 bg-gradient-to-b from-card/80 to-background flex flex-col items-center justify-start overflow-y-auto">
-            <TradeSummary
-              userTotal={userTotal}
-              siteTotal={siteTotal}
-              userSelectedCount={selectedUserSkins.length}
-              siteSelectedCount={selectedSiteSkins.length}
+             <TradeSummary
+               userTotal={effectiveUserTotal}
+               siteTotal={siteTotal}
+               userSelectedCount={selectedUserSkins.length + (useBalance ? 1 : 0)}
+               siteSelectedCount={selectedSiteSkins.length}
               onExecuteTrade={executeTrade}
               tradeLoading={tradeLoading}
               requiresAuth={!user}
