@@ -170,7 +170,7 @@ const Trade = () => {
               skins={userItems}
               selectedSkins={selectedUserSkins}
               onToggleSkin={toggleUserSkin}
-              totalValue={userTotal}
+              totalValue={effectiveUserTotal}
               side="left"
               loading={inventoryLoading}
               error={inventoryError}
