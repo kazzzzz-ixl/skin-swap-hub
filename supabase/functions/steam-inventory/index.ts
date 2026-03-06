@@ -114,116 +114,55 @@ function parseInventoryItems(assets: any[], descriptions: any[]) {
 async function enrichPrices(items: any[]) {
   if (items.length === 0) return items;
 
-  // Try multiple price sources in order of preference
-  const priceSources = [
-    "https://raw.githubusercontent.com/nicksanders/csgo-steam-prices/master/prices.json",
-    "https://csgobackpack.net/api/GetItemsList/v2/?no_details=true",
-  ];
+  // Use Steam Community Market API for individual price lookups
+  // Process in small batches with delays to avoid rate limiting
+  const batchSize = 5;
+  let matched = 0;
 
-  // Approach: Use Steam market price check per-item as fallback
-  // First try bulk sources, then individual lookups
-  let priceData: Record<string, any> | null = null;
-  let sourceUsed = "";
-
-  for (const url of priceSources) {
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 15000);
-      const res = await fetch(url, {
-        signal: controller.signal,
-        headers: {
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
-          "Accept": "application/json",
-        },
-      });
-      clearTimeout(timeout);
-
-      if (!res.ok) continue;
-
-      const contentType = res.headers.get("content-type") || "";
-      if (!contentType.includes("json") && !contentType.includes("octet")) {
-        const text = await res.text();
-        if (text.startsWith("<")) continue; // HTML response
-        try {
-          priceData = JSON.parse(text);
-        } catch {
-          continue;
-        }
-      } else {
-        priceData = await res.json();
-      }
-
-      if (priceData && typeof priceData === "object") {
-        sourceUsed = url;
-        break;
-      }
-    } catch (e) {
-      console.log(`Price source ${url} failed:`, e);
-    }
-  }
-
-  // If bulk source worked, match prices
-  if (priceData) {
-    let matched = 0;
-    for (const item of items) {
-      // Handle different data formats
-      const key = item.marketHashName;
-      const pd = priceData[key];
-      if (pd) {
-        let price = 0;
-        if (typeof pd === "number") {
-          price = pd;
-        } else if (typeof pd === "object") {
-          price = pd.price || pd.median_price || pd.lowest_price || 
-                  pd.steam?.last_24h || pd.steam?.last_7d || pd.steam?.last_30d || 0;
-        }
-        if (price > 0) {
-          item.price = price;
-          matched++;
-        }
-      }
-    }
-    console.log(`Matched prices for ${matched}/${items.length} items from ${sourceUsed}`);
-  }
-
-  // Fallback: Use Steam Community Market API for unpriced items
-  const unpricedItems = items.filter(i => !i.price || i.price === 0);
-  if (unpricedItems.length > 0 && unpricedItems.length <= 30) {
-    console.log(`Fetching individual prices for ${unpricedItems.length} items`);
-    const pricePromises = unpricedItems.map(async (item) => {
+  for (let i = 0; i < items.length; i += batchSize) {
+    const batch = items.slice(i, i + batchSize);
+    
+    await Promise.all(batch.map(async (item) => {
       try {
         const encodedName = encodeURIComponent(item.marketHashName);
         const url = `https://steamcommunity.com/market/priceoverview/?appid=730&currency=1&market_hash_name=${encodedName}`;
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 8000);
+        const timeout = setTimeout(() => controller.abort(), 10000);
         const res = await fetch(url, {
           signal: controller.signal,
           headers: {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Accept": "application/json",
           },
         });
         clearTimeout(timeout);
+        
         if (res.ok) {
-          const data = await res.json();
-          if (data.success) {
-            const priceStr = data.lowest_price || data.median_price || "";
-            const price = parseFloat(priceStr.replace(/[^0-9.]/g, ""));
-            if (price > 0) {
-              item.price = price;
+          const text = await res.text();
+          if (!text.startsWith("<")) {
+            const data = JSON.parse(text);
+            if (data.success) {
+              const priceStr = data.lowest_price || data.median_price || "";
+              const price = parseFloat(priceStr.replace(/[^0-9.]/g, ""));
+              if (price > 0) {
+                item.price = price;
+                matched++;
+              }
             }
           }
         }
-      } catch {}
-      // Rate limit: small delay between requests
-      await new Promise(r => setTimeout(r, 200));
-    });
-    
-    await Promise.all(pricePromises);
+      } catch (e) {
+        // Skip failed items silently
+      }
+    }));
+
+    // Rate limit delay between batches
+    if (i + batchSize < items.length) {
+      await new Promise(r => setTimeout(r, 1500));
+    }
   }
 
-  const finalMatched = items.filter(i => i.price > 0).length;
-  console.log(`Final pricing: ${finalMatched}/${items.length} items have prices`);
-
+  console.log(`Matched prices for ${matched}/${items.length} items via Steam Market`);
   return items;
 }
 

@@ -86,6 +86,24 @@ const Trade = () => {
       });
 
       if (error) {
+        // Try to parse the error body for structured errors
+        const errorData = data || {};
+        if (errorData.error === "no_trade_url") {
+          toast.error("Trade URL Required", {
+            description: errorData.message,
+            action: {
+              label: "Set Trade URL",
+              onClick: () => window.open("/trade-url-guide", "_blank"),
+            },
+          });
+          return;
+        } else if (errorData.error === "insufficient_balance") {
+          toast.error("Insufficient Balance", { description: errorData.message });
+          return;
+        } else if (errorData.error) {
+          toast.error("Trade Failed", { description: errorData.message });
+          return;
+        }
         throw new Error(error.message || "Trade request failed");
       }
 
