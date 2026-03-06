@@ -72,7 +72,7 @@ const Trade = () => {
       });
 
       const selectedSiteItems = selectedSiteSkins.map((id) => {
-        const skin = siteInventory.find((s) => s.id === id);
+        const skin = siteItems.find((s) => s.id === id);
         return { id, assetId: id, name: skin?.name, price: skin?.price || 0 };
       });
 
