@@ -52,7 +52,7 @@ const Trade = () => {
   const siteTotal = useMemo(
     () =>
       selectedSiteSkins.reduce((sum, id) => {
-        const skin = siteInventory.find((s) => s.id === id);
+        const skin = siteItems.find((s) => s.id === id);
         return sum + (skin?.price || 0);
       }, 0),
     [selectedSiteSkins]
