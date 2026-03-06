@@ -173,11 +173,14 @@ const Trade = () => {
             <InventoryPanel
               title="Our Inventory"
               subtitle="Select items you want to receive"
-              skins={siteInventory}
+              skins={siteItems}
               selectedSkins={selectedSiteSkins}
               onToggleSkin={toggleSiteSkin}
               totalValue={siteTotal}
               side="right"
+              loading={siteLoading}
+              error={siteError}
+              onRefresh={refetchSite}
             />
           </div>
         </div>
