@@ -25,6 +25,7 @@ const TradeSummary = ({
   tradeLoading,
   requiresAuth,
   onSignIn,
+  balance,
 }: TradeSummaryProps) => {
   const difference = siteTotal - userTotal;
   const isBalanced = Math.abs(difference) < 0.01;
