@@ -199,6 +199,28 @@ const TradeSummary = ({
           {totalItems} item{totalItems > 1 ? "s" : ""} in trade
         </p>
       )}
+
+      {/* Balance card */}
+      {balance !== undefined && (
+        <div className="w-full max-w-[220px] bg-gradient-to-br from-primary/10 to-accent/10 rounded-xl p-4 border border-primary/20 space-y-2">
+          <div className="flex items-center gap-2">
+            <Wallet className="h-4 w-4 text-primary" />
+            <span className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium">Site Balance</span>
+          </div>
+          <p className="text-2xl font-bold text-foreground font-display">${balance.toFixed(2)}</p>
+          {difference > 0 && canTrade && (
+            <p className={cn(
+              "text-[10px] leading-relaxed",
+              balance >= difference ? "text-success" : "text-destructive"
+            )}>
+              {balance >= difference 
+                ? `✓ Enough to cover $${difference.toFixed(2)} difference`
+                : `✗ Need $${(difference - balance).toFixed(2)} more`
+              }
+            </p>
+          )}
+        </div>
+      )}
     </div>
   );
 };
