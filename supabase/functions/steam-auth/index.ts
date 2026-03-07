@@ -125,7 +125,7 @@ Deno.serve(async (req) => {
       auth: { autoRefreshToken: false, persistSession: false },
     });
 
-    const email = `steam_${steamId}@skinvault.local`;
+    const email = `steam_${steamId}@swappy.local`;
     const password = await generateDeterministicPassword(steamId, supabaseServiceKey);
 
     // Check if auth user already exists by listing users with this email
