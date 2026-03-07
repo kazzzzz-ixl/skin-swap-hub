@@ -116,27 +116,43 @@ const Trade = () => {
         },
       });
 
-      if (error) {
-        const errorData = data || {};
+      // Parse error body from FunctionsHttpError
+      let errorData: any = data;
+      if (error && !errorData) {
+        try {
+          // supabase-js wraps the response in error.context
+          const ctx = (error as any).context;
+          if (ctx?.json) {
+            errorData = await ctx.json();
+          } else if (ctx?.text) {
+            const text = await ctx.text();
+            try { errorData = JSON.parse(text); } catch {}
+          }
+        } catch {}
+      }
+
+      if (error || errorData?.error) {
         setModalOpen(false);
         setModalStatus("idle");
-        if (errorData.error === "no_trade_url") {
+        const errCode = errorData?.error;
+        const errMsg = errorData?.message || error?.message || "Trade request failed";
+
+        if (errCode === "no_trade_url") {
           toast.error("Trade URL Required", {
-            description: errorData.message,
+            description: "Set your Trade URL in Settings before trading.",
             action: {
-              label: "Set Trade URL",
-              onClick: () => window.open("/trade-url-guide", "_blank"),
+              label: "Go to Settings",
+              onClick: () => window.location.assign("/settings"),
             },
           });
           return;
-        } else if (errorData.error === "insufficient_balance") {
-          toast.error("Insufficient Balance", { description: errorData.message });
+        } else if (errCode === "insufficient_balance") {
+          toast.error("Insufficient Balance", { description: errMsg });
           return;
-        } else if (errorData.error) {
-          toast.error("Trade Failed", { description: errorData.message });
+        } else {
+          toast.error("Trade Failed", { description: errMsg });
           return;
         }
-        throw new Error(error.message || "Trade request failed");
       }
 
       if (data?.error) {
