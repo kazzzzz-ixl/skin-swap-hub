@@ -155,24 +155,6 @@ const Trade = () => {
         }
       }
 
-      if (data?.error) {
-        setModalOpen(false);
-        setModalStatus("idle");
-        if (data.error === "no_trade_url") {
-          toast.error("Trade URL Required", {
-            description: data.message,
-            action: {
-              label: "Set Trade URL",
-              onClick: () => window.open("/trade-url-guide", "_blank"),
-            },
-          });
-        } else if (data.error === "insufficient_balance") {
-          toast.error("Insufficient Balance", { description: data.message });
-        } else {
-          toast.error("Trade Failed", { description: data.message });
-        }
-        return;
-      }
 
       if (data?.success) {
         setModalStatus("success");
