@@ -83,7 +83,7 @@ const HeroSection = () => {
 
             {/* Heading */}
             <h1 className="font-display text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
-              Trade CS2 Skins{" "}
+              Swap CS2 Skins{" "}
               <span className="text-primary text-glow-cyan">Instantly</span>
             </h1>
 
