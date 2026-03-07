@@ -28,10 +28,10 @@ const Navbar = () => {
           {/* Logo */}
           <Link to="/" className="flex items-center gap-2">
             <div className="relative h-10 w-10 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-              <span className="font-display text-xl font-bold text-primary-foreground">CS</span>
+              <span className="font-display text-xl font-bold text-primary-foreground">S</span>
             </div>
             <span className="font-display text-xl font-bold text-foreground hidden sm:block">
-              SKIN<span className="text-primary">VAULT</span>
+              SWAP<span className="text-primary">PY</span>
             </span>
           </Link>
 

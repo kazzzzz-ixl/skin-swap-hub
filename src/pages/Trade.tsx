@@ -3,6 +3,7 @@ import Navbar from "@/components/layout/Navbar";
 import InventoryPanel from "@/components/trade/InventoryPanel";
 import TradeSummary from "@/components/trade/TradeSummary";
 import BalanceCard from "@/components/trade/BalanceCard";
+import TradeModal from "@/components/trade/TradeModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useInventory } from "@/hooks/useInventory";
 import { useSiteInventory } from "@/hooks/useSiteInventory";
@@ -29,6 +30,8 @@ const Trade = () => {
   const [selectedSiteSkins, setSelectedSiteSkins] = useState<string[]>([]);
   const [tradeLoading, setTradeLoading] = useState(false);
   const [useBalance, setUseBalance] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalStatus, setModalStatus] = useState<"processing" | "success" | "idle">("idle");
 
   const toggleUserSkin = (id: string) => {
     setSelectedUserSkins((prev) =>
@@ -54,18 +57,34 @@ const Trade = () => {
   const balanceAmount = profile?.balance ?? 0;
 
   const siteTotal = useMemo(
-    () => {
-      const itemsTotal = selectedSiteSkins.reduce((sum, id) => {
+    () =>
+      selectedSiteSkins.reduce((sum, id) => {
         const skin = siteItems.find((s) => s.id === id);
         return sum + (skin?.price || 0);
-      }, 0);
-      return itemsTotal;
-    },
+      }, 0),
     [selectedSiteSkins, siteItems]
   );
 
-  // When balance card is selected, it adds to userTotal (what user offers)
   const effectiveUserTotal = userTotal + (useBalance ? balanceAmount : 0);
+
+  // Build items for modal display
+  const modalUserItems = useMemo(
+    () =>
+      selectedUserSkins.map((id) => {
+        const skin = userItems.find((s) => s.id === id);
+        return { id, name: skin?.name, price: skin?.price || 0, image: skin?.image };
+      }),
+    [selectedUserSkins, userItems]
+  );
+
+  const modalSiteItems = useMemo(
+    () =>
+      selectedSiteSkins.map((id) => {
+        const skin = siteItems.find((s) => s.id === id);
+        return { id, name: skin?.name, price: skin?.price || 0, image: skin?.image };
+      }),
+    [selectedSiteSkins, siteItems]
+  );
 
   const executeTrade = useCallback(async () => {
     if (!user) {
@@ -74,6 +93,9 @@ const Trade = () => {
     }
 
     setTradeLoading(true);
+    setModalOpen(true);
+    setModalStatus("processing");
+
     try {
       const selectedUserItems = selectedUserSkins.map((id) => {
         const skin = userItems.find((s) => s.id === id);
@@ -95,8 +117,9 @@ const Trade = () => {
       });
 
       if (error) {
-        // Try to parse the error body for structured errors
         const errorData = data || {};
+        setModalOpen(false);
+        setModalStatus("idle");
         if (errorData.error === "no_trade_url") {
           toast.error("Trade URL Required", {
             description: errorData.message,
@@ -117,7 +140,8 @@ const Trade = () => {
       }
 
       if (data?.error) {
-        // Handle specific errors
+        setModalOpen(false);
+        setModalStatus("idle");
         if (data.error === "no_trade_url") {
           toast.error("Trade URL Required", {
             description: data.message,
@@ -135,27 +159,30 @@ const Trade = () => {
       }
 
       if (data?.success) {
-        toast.success("Trade Offer Sent! 🎉", {
-          description: data.message,
-          duration: 8000,
-        });
-
-        // Clear selections
-        setSelectedUserSkins([]);
-        setSelectedSiteSkins([]);
-
-        // Refresh profile to update balance
+        setModalStatus("success");
         await refreshProfile();
       }
     } catch (err: any) {
       console.error("Trade execution error:", err);
+      setModalOpen(false);
+      setModalStatus("idle");
       toast.error("Trade Failed", {
         description: err.message || "Something went wrong. Please try again.",
       });
     } finally {
       setTradeLoading(false);
     }
-  }, [user, selectedUserSkins, selectedSiteSkins, userItems, userTotal, siteTotal, signInWithSteam, refreshProfile]);
+  }, [user, selectedUserSkins, selectedSiteSkins, userItems, siteItems, userTotal, siteTotal, signInWithSteam, refreshProfile]);
+
+  const handleModalClose = () => {
+    setModalOpen(false);
+    setModalStatus("idle");
+    if (modalStatus === "success") {
+      setSelectedUserSkins([]);
+      setSelectedSiteSkins([]);
+      setUseBalance(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -222,6 +249,15 @@ const Trade = () => {
           </div>
         </div>
       </main>
+
+      {/* Trade processing/success modal */}
+      <TradeModal
+        open={modalOpen}
+        status={modalStatus}
+        userItems={modalUserItems}
+        siteItems={modalSiteItems}
+        onClose={handleModalClose}
+      />
     </div>
   );
 };

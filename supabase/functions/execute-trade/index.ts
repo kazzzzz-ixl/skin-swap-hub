@@ -145,7 +145,7 @@ Deno.serve(async (req) => {
     tradeOfferParams.set("trade_offer_access_token", tradeToken);
     tradeOfferParams.set(
       "tradeoffermessage",
-      `SkinVault Trade — You ${difference > 0 ? `pay $${difference.toFixed(2)}` : difference < 0 ? `receive $${Math.abs(difference).toFixed(2)} credit` : "even swap"}`
+      `Swappy Trade — You ${difference > 0 ? `pay $${difference.toFixed(2)}` : difference < 0 ? `receive $${Math.abs(difference).toFixed(2)} credit` : "even swap"}`
     );
 
     // Send trade offer

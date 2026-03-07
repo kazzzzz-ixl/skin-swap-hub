@@ -34,10 +34,10 @@ const Footer = () => {
           <div className="space-y-4">
             <Link to="/" className="flex items-center gap-2">
               <div className="relative h-10 w-10 rounded-lg bg-gradient-to-br from-primary to-accent flex items-center justify-center">
-                <span className="font-display text-xl font-bold text-primary-foreground">CS</span>
+                <span className="font-display text-xl font-bold text-primary-foreground">S</span>
               </div>
               <span className="font-display text-xl font-bold text-foreground">
-                SKIN<span className="text-primary">VAULT</span>
+                SWAP<span className="text-primary">PY</span>
               </span>
             </Link>
             <p className="text-sm text-muted-foreground">
