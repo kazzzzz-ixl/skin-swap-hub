@@ -1,9 +1,10 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useCallback, useEffect } from "react";
 import Navbar from "@/components/layout/Navbar";
 import InventoryPanel from "@/components/trade/InventoryPanel";
 import TradeSummary from "@/components/trade/TradeSummary";
 import BalanceCard from "@/components/trade/BalanceCard";
 import TradeModal from "@/components/trade/TradeModal";
+import OnboardingModal from "@/components/trade/OnboardingModal";
 import { useAuth } from "@/hooks/useAuth";
 import { useInventory } from "@/hooks/useInventory";
 import { useSiteInventory } from "@/hooks/useSiteInventory";
@@ -32,6 +33,28 @@ const Trade = () => {
   const [useBalance, setUseBalance] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalStatus, setModalStatus] = useState<"processing" | "success" | "idle">("idle");
+  const [showOnboarding, setShowOnboarding] = useState(false);
+
+  // Check if new user needs onboarding
+  useEffect(() => {
+    if (user && profile && !profile.trade_url) {
+      const dismissed = localStorage.getItem(`onboarding_dismissed_${user.id}`);
+      if (!dismissed) {
+        setShowOnboarding(true);
+      }
+    }
+  }, [user, profile]);
+
+  const handleOnboardingComplete = () => {
+    setShowOnboarding(false);
+    if (user) localStorage.setItem(`onboarding_dismissed_${user.id}`, "true");
+    refreshProfile();
+  };
+
+  const handleOnboardingSkip = () => {
+    setShowOnboarding(false);
+    if (user) localStorage.setItem(`onboarding_dismissed_${user.id}`, "true");
+  };
 
   const toggleUserSkin = (id: string) => {
     setSelectedUserSkins((prev) =>
@@ -67,7 +90,6 @@ const Trade = () => {
 
   const effectiveUserTotal = userTotal + (useBalance ? balanceAmount : 0);
 
-  // Build items for modal display
   const modalUserItems = useMemo(
     () =>
       selectedUserSkins.map((id) => {
@@ -89,6 +111,11 @@ const Trade = () => {
   const executeTrade = useCallback(async () => {
     if (!user) {
       signInWithSteam();
+      return;
+    }
+
+    if (selectedUserSkins.length === 0 && selectedSiteSkins.length === 0) {
+      toast.error("No items selected");
       return;
     }
 
@@ -120,7 +147,6 @@ const Trade = () => {
       let errorData: any = data;
       if (error && !errorData) {
         try {
-          // supabase-js wraps the response in error.context
           const ctx = (error as any).context;
           if (ctx?.json) {
             errorData = await ctx.json();
@@ -145,20 +171,23 @@ const Trade = () => {
               onClick: () => window.location.assign("/settings"),
             },
           });
-          return;
         } else if (errCode === "insufficient_balance") {
           toast.error("Insufficient Balance", { description: errMsg });
-          return;
         } else {
           toast.error("Trade Failed", { description: errMsg });
-          return;
         }
+        return;
       }
-
 
       if (data?.success) {
         setModalStatus("success");
         await refreshProfile();
+        // Reset selections after a delay to let the user see the success state
+        setTimeout(() => {
+          setSelectedUserSkins([]);
+          setSelectedSiteSkins([]);
+          setUseBalance(false);
+        }, 1000);
       }
     } catch (err: any) {
       console.error("Trade execution error:", err);
@@ -175,11 +204,6 @@ const Trade = () => {
   const handleModalClose = () => {
     setModalOpen(false);
     setModalStatus("idle");
-    if (modalStatus === "success") {
-      setSelectedUserSkins([]);
-      setSelectedSiteSkins([]);
-      setUseBalance(false);
-    }
   };
 
   return (
@@ -256,6 +280,16 @@ const Trade = () => {
         siteItems={modalSiteItems}
         onClose={handleModalClose}
       />
+
+      {/* Onboarding modal for new users */}
+      {user && showOnboarding && (
+        <OnboardingModal
+          open={showOnboarding}
+          userId={user.id}
+          onComplete={handleOnboardingComplete}
+          onSkip={handleOnboardingSkip}
+        />
+      )}
     </div>
   );
 };

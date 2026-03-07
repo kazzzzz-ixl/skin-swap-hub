@@ -3,9 +3,7 @@ import {
   Shield, 
   FileText, 
   HelpCircle,
-  ExternalLink,
   RefreshCw,
-  DollarSign
 } from "lucide-react";
 
 const Footer = () => {
@@ -115,7 +113,7 @@ const Footer = () => {
         {/* Bottom bar */}
         <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
-            © 2026 SkinVault. All rights reserved. Not affiliated with Valve or Steam.
+            © 2026 Swappy. All rights reserved. Not affiliated with Valve or Steam.
           </p>
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
             <span>🌐 English</span>

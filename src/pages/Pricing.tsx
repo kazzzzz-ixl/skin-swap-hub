@@ -72,7 +72,7 @@ const Pricing = () => {
                 <h3 className="font-display text-lg font-semibold">Real-Time Market Data</h3>
               </div>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                All prices on SkinVault are sourced from live market data and updated frequently. We aggregate pricing from the Steam Community Market and trusted third-party APIs to ensure accurate, competitive valuations.
+                All prices on Swappy are sourced from live market data and updated frequently. We aggregate pricing from the Steam Community Market and trusted third-party APIs to ensure accurate, competitive valuations.
               </p>
             </div>
 

@@ -25,7 +25,7 @@ const Refunds = () => {
                 <h2 className="font-display text-xl font-bold text-foreground">No Refunds Policy</h2>
               </div>
               <p className="text-muted-foreground leading-relaxed">
-                All trades completed on SkinVault are <strong className="text-foreground">final and non-refundable</strong>. Once a trade has been confirmed and processed through Steam's trading system, it cannot be reversed, undone, or refunded through our platform. By using SkinVault, you acknowledge and agree to this policy before completing any trade.
+                All trades completed on Swappy are <strong className="text-foreground">final and non-refundable</strong>. Once a trade has been confirmed and processed through Steam's trading system, it cannot be reversed, undone, or refunded through our platform. By using Swappy, you acknowledge and agree to this policy before completing any trade.
               </p>
             </div>
 
@@ -43,7 +43,7 @@ const Refunds = () => {
               <section className="space-y-3">
                 <h2 className="font-display text-xl font-bold text-foreground">Balance Deposits</h2>
                 <p>
-                  Funds added to your SkinVault balance are non-refundable. Your balance is intended to be used for trading on our platform. We do not offer refunds, chargebacks, or withdrawals of deposited funds. Please only deposit amounts you intend to use for trading.
+                  Funds added to your Swappy balance are non-refundable. Your balance is intended to be used for trading on our platform. We do not offer refunds, chargebacks, or withdrawals of deposited funds. Please only deposit amounts you intend to use for trading.
                 </p>
               </section>
 
@@ -60,7 +60,7 @@ const Refunds = () => {
                     Any attempt to reverse, dispute, or manipulate a completed trade through Steam support, chargebacks, or any other means will result in:
                   </p>
                   <ul className="list-disc pl-6 mt-2 space-y-1">
-                    <li>Immediate and permanent suspension of your SkinVault account</li>
+                    <li>Immediate and permanent suspension of your Swappy account</li>
                     <li>Forfeiture of any remaining site balance</li>
                     <li>Being permanently banned from all future use of our services</li>
                     <li>Potential legal action to recover losses incurred</li>
@@ -71,7 +71,7 @@ const Refunds = () => {
               <section className="space-y-3">
                 <h2 className="font-display text-xl font-bold text-foreground">Fraudulent Chargebacks</h2>
                 <p>
-                  Filing fraudulent chargebacks with your payment provider for deposits made to SkinVault is considered a violation of these terms and may constitute fraud. We actively monitor and dispute fraudulent chargebacks and reserve the right to pursue all available legal remedies.
+                  Filing fraudulent chargebacks with your payment provider for deposits made to Swappy is considered a violation of these terms and may constitute fraud. We actively monitor and dispute fraudulent chargebacks and reserve the right to pursue all available legal remedies.
                 </p>
               </section>
 

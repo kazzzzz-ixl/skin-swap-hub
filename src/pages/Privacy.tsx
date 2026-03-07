@@ -21,7 +21,7 @@ const Privacy = () => {
             <section className="space-y-3">
               <h2 className="font-display text-xl font-bold text-foreground">1. Information We Collect</h2>
               <p>
-                When you use SkinVault, we collect the following information:
+                When you use Swappy, we collect the following information:
               </p>
               <ul className="list-disc pl-6 space-y-1">
                 <li><strong className="text-foreground">Steam Profile Data:</strong> Your public Steam profile information including your Steam ID, display name, and avatar, collected when you sign in through Steam.</li>

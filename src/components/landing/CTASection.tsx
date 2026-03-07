@@ -14,27 +14,13 @@ const CTASection = () => {
       <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10" />
       <motion.div
         className="absolute top-0 left-1/4 w-96 h-96 rounded-full bg-primary/20 blur-3xl"
-        animate={{
-          scale: [1, 1.1, 1],
-          opacity: [0.3, 0.4, 0.3],
-        }}
-        transition={{
-          duration: 5,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
+        animate={{ scale: [1, 1.1, 1], opacity: [0.3, 0.4, 0.3] }}
+        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
         className="absolute bottom-0 right-1/4 w-96 h-96 rounded-full bg-accent/20 blur-3xl"
-        animate={{
-          scale: [1.1, 1, 1.1],
-          opacity: [0.4, 0.3, 0.4],
-        }}
-        transition={{
-          duration: 5,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
+        animate={{ scale: [1.1, 1, 1.1], opacity: [0.4, 0.3, 0.4] }}
+        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
       />
 
       <div className="container mx-auto px-4 relative z-10">
@@ -43,7 +29,6 @@ const CTASection = () => {
           animate={isInView ? { opacity: 1, y: 0 } : {}}
           className="max-w-3xl mx-auto text-center space-y-8"
         >
-          {/* Badge */}
           <motion.div
             initial={{ opacity: 0, scale: 0.9 }}
             animate={isInView ? { opacity: 1, scale: 1 } : {}}
@@ -54,19 +39,16 @@ const CTASection = () => {
             <span className="text-sm font-medium text-accent">Start trading today</span>
           </motion.div>
 
-          {/* Heading */}
           <h2 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold">
             Ready to Trade Your{" "}
             <span className="text-primary text-glow-cyan">CS2 Skins</span>?
           </h2>
 
-          {/* Description */}
           <p className="text-lg text-muted-foreground max-w-xl mx-auto">
-            Join thousands of traders who trust SkinVault. Sign in with Steam and 
+            Join thousands of traders who trust Swappy. Sign in with Steam and 
             start building your dream inventory in minutes.
           </p>
 
-          {/* CTA Buttons */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -95,7 +77,6 @@ const CTASection = () => {
             </Button>
           </motion.div>
 
-          {/* Trust note */}
           <motion.p
             initial={{ opacity: 0 }}
             animate={isInView ? { opacity: 1 } : {}}
