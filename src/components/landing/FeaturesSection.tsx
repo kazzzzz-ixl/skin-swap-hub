@@ -87,7 +87,7 @@ const FeaturesSection = () => {
           className="text-center mb-16 space-y-4"
         >
           <h2 className="font-display text-4xl md:text-5xl font-bold">
-            Why Choose <span className="text-primary">SkinVault</span>?
+            Why Choose <span className="text-primary">Swappy</span>?
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
             We've built the ultimate platform for CS2 skin trading with features 
@@ -102,7 +102,7 @@ const FeaturesSection = () => {
           animate={isInView ? "visible" : "hidden"}
           className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
         >
-          {features.map((feature, index) => (
+          {features.map((feature) => (
             <motion.div
               key={feature.title}
               variants={itemVariants}

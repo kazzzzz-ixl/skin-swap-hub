@@ -22,7 +22,6 @@ const TradeUrlGuide = () => {
           </div>
 
           <div className="space-y-8">
-            {/* What is a Trade URL */}
             <section className="bg-card border border-border rounded-lg p-6 space-y-4">
               <h2 className="font-display text-2xl font-bold text-foreground">What is a Steam Trade URL?</h2>
               <p className="text-muted-foreground leading-relaxed">
@@ -38,7 +37,6 @@ const TradeUrlGuide = () => {
               </div>
             </section>
 
-            {/* Why we need it */}
             <section className="bg-card border border-border rounded-lg p-6 space-y-4">
               <h2 className="font-display text-2xl font-bold text-foreground flex items-center gap-2">
                 <Shield className="h-6 w-6 text-primary" />
@@ -59,7 +57,6 @@ const TradeUrlGuide = () => {
               </ul>
             </section>
 
-            {/* How to find it */}
             <section className="bg-card border border-border rounded-lg p-6 space-y-4">
               <h2 className="font-display text-2xl font-bold text-foreground">How to Find Your Trade URL</h2>
               <ol className="space-y-4">
@@ -69,7 +66,7 @@ const TradeUrlGuide = () => {
                   'Click "Trade Offers" on the right side',
                   'Click "Who can send me Trade Offers?"',
                   "Scroll down to find your Trade URL under the third-party site section",
-                  "Copy the full URL and paste it in your SkinVault profile settings",
+                  "Copy the full URL and paste it in your Swappy profile settings",
                 ].map((step, i) => (
                   <li key={i} className="flex items-start gap-3">
                     <span className="flex items-center justify-center w-7 h-7 rounded-full bg-primary/20 text-primary font-display font-bold text-sm shrink-0">
@@ -81,14 +78,13 @@ const TradeUrlGuide = () => {
               </ol>
             </section>
 
-            {/* Security note */}
             <section className="bg-neon-orange/5 border border-neon-orange/20 rounded-lg p-6 space-y-3">
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5 text-neon-orange" />
                 <h3 className="font-display text-lg font-semibold text-foreground">Security Note</h3>
               </div>
               <p className="text-muted-foreground text-sm leading-relaxed">
-                Your Trade URL is safe to share with trusted platforms like SkinVault. It only allows sending trade offers — it does <strong className="text-foreground">not</strong> give anyone access to your account, password, or items. You can reset your Trade URL at any time from your Steam settings, which will invalidate any old URLs.
+                Your Trade URL is safe to share with trusted platforms like Swappy. It only allows sending trade offers — it does <strong className="text-foreground">not</strong> give anyone access to your account, password, or items. You can reset your Trade URL at any time from your Steam settings, which will invalidate any old URLs.
               </p>
             </section>
           </div>

@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Loader2, CheckCircle2, ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,14 @@ interface TradeModalProps {
 }
 
 const TradeModal = ({ open, status, userItems, siteItems, onClose }: TradeModalProps) => {
+  // Auto-close after success animation
+  useEffect(() => {
+    if (status === "success") {
+      const timer = setTimeout(() => onClose(), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [status, onClose]);
+
   return (
     <AnimatePresence>
       {open && (
@@ -93,7 +102,7 @@ const TradeModal = ({ open, status, userItems, siteItems, onClose }: TradeModalP
             </div>
 
             {/* Items display */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-start gap-3">
               {/* User items */}
               <div className="flex-1 space-y-2">
                 <p className="text-[11px] text-muted-foreground uppercase tracking-wider font-medium text-center">You Send</p>
@@ -109,20 +118,25 @@ const TradeModal = ({ open, status, userItems, siteItems, onClose }: TradeModalP
                         status === "success" && "border-primary/20"
                       )}
                     >
-                      {item.image && (
+                      {item.image ? (
                         <img src={item.image} alt={item.name} className="w-8 h-8 object-contain" />
+                      ) : (
+                        <div className="w-8 h-8 rounded bg-muted flex items-center justify-center text-xs">🔫</div>
                       )}
                       <div className="flex-1 min-w-0">
-                        <p className="text-[11px] text-foreground truncate">{item.name}</p>
+                        <p className="text-[11px] text-foreground truncate">{item.name || "Unknown Item"}</p>
                         <p className="text-[10px] text-muted-foreground">${item.price.toFixed(2)}</p>
                       </div>
                     </motion.div>
                   ))}
+                  {userItems.length === 0 && (
+                    <p className="text-[11px] text-muted-foreground text-center py-4">No items</p>
+                  )}
                 </div>
               </div>
 
               {/* Arrow */}
-              <div className="shrink-0">
+              <div className="shrink-0 pt-8">
                 <motion.div
                   animate={status === "processing" ? { x: [0, 5, 0] } : {}}
                   transition={{ duration: 1, repeat: Infinity }}
@@ -146,15 +160,20 @@ const TradeModal = ({ open, status, userItems, siteItems, onClose }: TradeModalP
                         status === "success" && "border-primary/20"
                       )}
                     >
-                      {item.image && (
+                      {item.image ? (
                         <img src={item.image} alt={item.name} className="w-8 h-8 object-contain" />
+                      ) : (
+                        <div className="w-8 h-8 rounded bg-muted flex items-center justify-center text-xs">🔫</div>
                       )}
                       <div className="flex-1 min-w-0">
-                        <p className="text-[11px] text-foreground truncate">{item.name}</p>
+                        <p className="text-[11px] text-foreground truncate">{item.name || "Unknown Item"}</p>
                         <p className="text-[10px] text-muted-foreground">${item.price.toFixed(2)}</p>
                       </div>
                     </motion.div>
                   ))}
+                  {siteItems.length === 0 && (
+                    <p className="text-[11px] text-muted-foreground text-center py-4">No items</p>
+                  )}
                 </div>
               </div>
             </div>

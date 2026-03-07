@@ -5,14 +5,14 @@ import { HelpCircle } from "lucide-react";
 
 const faqItems = [
   {
-    question: "How does skin trading work on SkinVault?",
+    question: "How does skin trading work on Swappy?",
     answer:
-      "Trading on SkinVault is simple: select the skins you want to offer from your inventory, choose the skins you want to receive from our collection, and confirm the trade. If there's a value difference, you can pay the difference from your site balance or receive credit if your items are worth more.",
+      "Trading on Swappy is simple: select the skins you want to offer from your inventory, choose the skins you want to receive from our collection, and confirm the trade. If there's a value difference, you can pay the difference from your site balance or receive credit if your items are worth more.",
   },
   {
-    question: "Is SkinVault safe and legit?",
+    question: "Is Swappy safe and legit?",
     answer:
-      "Absolutely. SkinVault uses secure Steam authentication and all trades are processed through Steam's official trading system. We never ask for your Steam password. Our platform has facilitated thousands of successful trades with a 99.9% satisfaction rate.",
+      "Absolutely. Swappy uses secure Steam authentication and all trades are processed through Steam's official trading system. We never ask for your Steam password. Our platform has facilitated thousands of successful trades with a 99.9% satisfaction rate.",
   },
   {
     question: "How long does a trade take?",
@@ -27,12 +27,12 @@ const faqItems = [
   {
     question: "What happens if my items are worth more than what I want?",
     answer:
-      "If the total value of the items you're offering exceeds the value of what you want to receive, the difference is automatically added to your SkinVault balance. You can use this balance for future trades or keep it for later.",
+      "If the total value of the items you're offering exceeds the value of what you want to receive, the difference is automatically added to your Swappy balance. You can use this balance for future trades or keep it for later.",
   },
   {
     question: "What happens if the items I want cost more than what I'm offering?",
     answer:
-      "If the items you want are worth more than what you're offering, you'll need to pay the difference using your SkinVault balance. You can add funds to your balance at any time through our secure payment system.",
+      "If the items you want are worth more than what you're offering, you'll need to pay the difference using your Swappy balance. You can add funds to your balance at any time through our secure payment system.",
   },
   {
     question: "Can I trade any CS2 skin?",
@@ -52,7 +52,7 @@ const faqItems = [
   {
     question: "Do you support other games besides CS2?",
     answer:
-      "Currently, SkinVault focuses exclusively on CS2 skins to provide the best possible trading experience. We're exploring support for other games like Rust and Dota 2 in the future. Stay tuned for updates!",
+      "Currently, Swappy focuses exclusively on CS2 skins to provide the best possible trading experience. We're exploring support for other games like Rust and Dota 2 in the future. Stay tuned for updates!",
   },
 ];
 
@@ -71,7 +71,7 @@ const FAQ = () => {
               Frequently Asked Questions
             </h1>
             <p className="text-muted-foreground">
-              Everything you need to know about trading on SkinVault.
+              Everything you need to know about trading on Swappy.
             </p>
           </div>
 

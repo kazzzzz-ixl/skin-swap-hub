@@ -4,25 +4,24 @@ import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 
 const HeroSection = () => {
-  // Mock featured skins for display
   const featuredSkins = [
     {
       name: "AK-47 | Neon Rider",
       price: "$342.50",
       wear: "Factory New",
-      image: "https://community.fastly.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXH5ApeO4YmlhxYQknCRvCo04DEVlxkKgpot7HxfDhjxszJemkV09-5lpKKqPrxN7LEmyVQ7MEpiLuSrYmnjQO3-ENsZGrzJNKRclNsNQzT_gC6k-npm5K4vM_PmyM27HYnsSxLzA/360fx360f",
+      image: "https://community.akamai.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXH5ApeO4YmlhxYQknCRvCo04DEVlxkKgpot7HxfDhjxszJemkV09-5lpKKqPrxN7LEmyVQ7MEpiLuSrYmnjQO3-ENsZGrzJNKRclNsNQzT_gC6k-npm5K4vM_PmyM27HYnsSxLzA/360fx360f",
     },
     {
       name: "AWP | Dragon Lore",
       price: "$5,234.00",
       wear: "Minimal Wear",
-      image: "https://community.fastly.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXH5ApeO4YmlhxYQknCRvCo04DEVlxkKgpot621FAR17PLfYQJK9cyzhr-KmsjwPKvBmm5u5cB1g_zMu4qgjg2xqktoZDr3JYWcelI3ZV_T-lC7w-u6hpbu7p_OnSBluSQ8pSGKzQ36gR9SLrs4cNyBSw/360fx360f",
+      image: "https://community.akamai.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXH5ApeO4YmlhxYQknCRvCo04DEVlxkKgpot621FAR17PLfYQJK9cyzhr-KmsjwPKvBmm5u5cB1g_zMu4qgjg2xqktoZDr3JYWcelI3ZV_T-lC7w-u6hpbu7p_OnSBluSQ8pSGKzQ36gR9SLrs4cNyBSw/360fx360f",
     },
     {
       name: "Karambit | Fade",
       price: "$1,875.00",
       wear: "Factory New",
-      image: "https://community.fastly.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXH5ApeO4YmlhxYQknCRvCo04DEVlxkKgpovbSsLQJf2PLacDBA5ciJl4G0k_jkI7fUhFRB4MRij7j--YXygED6_0drZD-lJ4eWcwNqMlnT-Ve5kL29hJe1uZibwHZ9-n51fB6EUQ/360fx360f",
+      image: "https://community.akamai.steamstatic.com/economy/image/-9a81dlWLwJ2UUGcVs_nsVtzdOEdtWwKGZZLQHTxDZ7I56KU0Zwwo4NUX4oFJZEHLbXH5ApeO4YmlhxYQknCRvCo04DEVlxkKgpovbSsLQJf2PLacDBA5ciJl4G0k_jkI7fUhFRB4MRij7j--YXygED6_0drZD-lJ4eWcwNqMlnT-Ve5kL29hJe1uZibwHZ9-n51fB6EUQ/360fx360f",
     },
   ];
 
@@ -35,27 +34,13 @@ const HeroSection = () => {
       {/* Animated glow orbs */}
       <motion.div
         className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full bg-primary/20 blur-3xl"
-        animate={{
-          scale: [1, 1.2, 1],
-          opacity: [0.3, 0.5, 0.3],
-        }}
-        transition={{
-          duration: 4,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
+        animate={{ scale: [1, 1.2, 1], opacity: [0.3, 0.5, 0.3] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
       />
       <motion.div
         className="absolute bottom-1/4 right-1/4 w-96 h-96 rounded-full bg-accent/20 blur-3xl"
-        animate={{
-          scale: [1.2, 1, 1.2],
-          opacity: [0.5, 0.3, 0.5],
-        }}
-        transition={{
-          duration: 4,
-          repeat: Infinity,
-          ease: "easeInOut",
-        }}
+        animate={{ scale: [1.2, 1, 1.2], opacity: [0.5, 0.3, 0.5] }}
+        transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
       />
 
       <div className="container mx-auto px-4 pt-20 pb-12 relative z-10">
@@ -67,7 +52,6 @@ const HeroSection = () => {
             transition={{ duration: 0.6 }}
             className="space-y-6"
           >
-            {/* Badge */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -81,19 +65,16 @@ const HeroSection = () => {
               <span className="text-sm font-medium text-primary">Over 50,000+ trades completed</span>
             </motion.div>
 
-            {/* Heading */}
             <h1 className="font-display text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
               Swap CS2 Skins{" "}
               <span className="text-primary text-glow-cyan">Instantly</span>
             </h1>
 
-            {/* Description */}
             <p className="text-lg text-muted-foreground max-w-lg">
               The fastest and most secure way to trade your CS2 skins. Get fair prices, 
-              instant trades, and build your dream inventory with our trusted platform.
+              instant trades, and build your dream inventory with Swappy.
             </p>
 
-            {/* Features list */}
             <div className="flex flex-wrap gap-4">
               {[
                 { icon: Zap, text: "Instant Trades" },
@@ -113,7 +94,6 @@ const HeroSection = () => {
               ))}
             </div>
 
-            {/* CTA Buttons */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -160,23 +140,16 @@ const HeroSection = () => {
                   zIndex: featuredSkins.length - index,
                 }}
                 initial={{ opacity: 0, y: 50, rotate: -5 + index * 5 }}
-                animate={{ 
-                  opacity: 1, 
-                  y: 0,
-                  rotate: -5 + index * 5,
-                }}
+                animate={{ opacity: 1, y: 0, rotate: -5 + index * 5 }}
                 transition={{ delay: 0.5 + index * 0.2 }}
-                whileHover={{ 
-                  scale: 1.05, 
-                  rotate: 0,
-                  zIndex: 10,
-                }}
+                whileHover={{ scale: 1.05, rotate: 0, zIndex: 10 }}
               >
                 <div className="aspect-square rounded-lg overflow-hidden bg-secondary/50 mb-3">
                   <img
                     src={skin.image}
                     alt={skin.name}
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-contain"
+                    loading="lazy"
                   />
                 </div>
                 <h3 className="font-medium text-sm truncate">{skin.name}</h3>

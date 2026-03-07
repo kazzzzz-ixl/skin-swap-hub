@@ -21,42 +21,42 @@ const Terms = () => {
             <section className="space-y-3">
               <h2 className="font-display text-xl font-bold text-foreground">1. Acceptance of Terms</h2>
               <p>
-                By accessing or using SkinVault ("the Platform"), you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, you may not use our services. These terms apply to all visitors, users, and others who access or use the Platform.
+                By accessing or using Swappy ("the Platform"), you agree to be bound by these Terms of Service. If you do not agree with any part of these terms, you may not use our services. These terms apply to all visitors, users, and others who access or use the Platform.
               </p>
             </section>
 
             <section className="space-y-3">
               <h2 className="font-display text-xl font-bold text-foreground">2. Eligibility</h2>
               <p>
-                You must be at least 18 years of age to use SkinVault. By using our Platform, you represent and warrant that you are at least 18 years old and have the legal capacity to enter into these Terms. You must also have a valid Steam account in good standing.
+                You must be at least 18 years of age to use Swappy. By using our Platform, you represent and warrant that you are at least 18 years old and have the legal capacity to enter into these Terms. You must also have a valid Steam account in good standing.
               </p>
             </section>
 
             <section className="space-y-3">
               <h2 className="font-display text-xl font-bold text-foreground">3. Account and Security</h2>
               <p>
-                You are responsible for maintaining the security of your account and your Steam account credentials. SkinVault will never ask for your Steam password. You must immediately notify us of any unauthorized use of your account. We are not liable for any loss or damage arising from your failure to protect your account.
+                You are responsible for maintaining the security of your account and your Steam account credentials. Swappy will never ask for your Steam password. You must immediately notify us of any unauthorized use of your account. We are not liable for any loss or damage arising from your failure to protect your account.
               </p>
             </section>
 
             <section className="space-y-3">
               <h2 className="font-display text-xl font-bold text-foreground">4. Trading Services</h2>
               <p>
-                SkinVault provides a platform for trading CS2 virtual items. All trades are conducted through Steam's official trade offer system. Once a trade is confirmed and completed through Steam, it is final and cannot be reversed through our Platform. We reserve the right to refuse or cancel any trade at our discretion.
+                Swappy provides a platform for trading CS2 virtual items. All trades are conducted through Steam's official trade offer system. Once a trade is confirmed and completed through Steam, it is final and cannot be reversed through our Platform. We reserve the right to refuse or cancel any trade at our discretion.
               </p>
             </section>
 
             <section className="space-y-3">
               <h2 className="font-display text-xl font-bold text-foreground">5. Pricing and Fees</h2>
               <p>
-                All item prices displayed on SkinVault are based on current market data and are subject to change. By completing a trade, you agree to the prices shown at the time of confirmation. Prices include all applicable operational costs associated with processing the trade.
+                All item prices displayed on Swappy are based on current market data and are subject to change. By completing a trade, you agree to the prices shown at the time of confirmation. Prices include all applicable operational costs associated with processing the trade.
               </p>
             </section>
 
             <section className="space-y-3">
               <h2 className="font-display text-xl font-bold text-foreground">6. Site Balance</h2>
               <p>
-                Your SkinVault balance represents credits that can be used for trading on our Platform. Balance credits are non-transferable and can only be used within our Platform. We reserve the right to adjust balances in cases of fraud, system errors, or violations of these Terms.
+                Your Swappy balance represents credits that can be used for trading on our Platform. Balance credits are non-transferable and can only be used within our Platform. We reserve the right to adjust balances in cases of fraud, system errors, or violations of these Terms.
               </p>
             </section>
 
@@ -70,7 +70,7 @@ const Terms = () => {
             <section className="space-y-3">
               <h2 className="font-display text-xl font-bold text-foreground">8. Limitation of Liability</h2>
               <p>
-                SkinVault is provided "as is" without warranties of any kind. We are not liable for any losses resulting from: Steam service outages, item value fluctuations, unauthorized access to your account, or any other circumstances beyond our reasonable control. Our total liability shall not exceed the amount you have deposited on the Platform in the preceding 12 months.
+                Swappy is provided "as is" without warranties of any kind. We are not liable for any losses resulting from: Steam service outages, item value fluctuations, unauthorized access to your account, or any other circumstances beyond our reasonable control. Our total liability shall not exceed the amount you have deposited on the Platform in the preceding 12 months.
               </p>
             </section>
 
@@ -84,7 +84,7 @@ const Terms = () => {
             <section className="space-y-3">
               <h2 className="font-display text-xl font-bold text-foreground">10. Disclaimer</h2>
               <p>
-                SkinVault is not affiliated with, endorsed by, or in any way officially connected with Valve Corporation, Steam, or any of its subsidiaries. All trademarks and registered trademarks are the property of their respective owners.
+                Swappy is not affiliated with, endorsed by, or in any way officially connected with Valve Corporation, Steam, or any of its subsidiaries. All trademarks and registered trademarks are the property of their respective owners.
               </p>
             </section>
           </div>

@@ -4,56 +4,104 @@
 @tailwind components;
 @tailwind utilities;
 
-/* CS2 Skin Trading Platform - Dark Gaming Design System
+/* CS2 Skin Trading Platform - Design System
    All colors MUST be HSL.
 */
 
 @layer base {
   :root {
-    /* Deep black backgrounds */
+    /* Light mode */
+    --background: 0 0% 97%;
+    --foreground: 0 0% 8%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 8%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 0 0% 8%;
+
+    --primary: 180 100% 35%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 0 0% 92%;
+    --secondary-foreground: 0 0% 15%;
+
+    --muted: 0 0% 90%;
+    --muted-foreground: 0 0% 40%;
+
+    --accent: 330 100% 50%;
+    --accent-foreground: 0 0% 100%;
+
+    --success: 150 100% 35%;
+    --success-foreground: 0 0% 100%;
+
+    --destructive: 0 84% 55%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 0 0% 85%;
+    --input: 0 0% 85%;
+    --ring: 180 100% 35%;
+
+    --radius: 0.5rem;
+
+    --sidebar-background: 0 0% 96%;
+    --sidebar-foreground: 0 0% 8%;
+    --sidebar-primary: 180 100% 35%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 0 0% 90%;
+    --sidebar-accent-foreground: 0 0% 15%;
+    --sidebar-border: 0 0% 85%;
+    --sidebar-ring: 180 100% 35%;
+
+    /* Neon glow effects */
+    --neon-cyan: 180 100% 35%;
+    --neon-pink: 330 100% 50%;
+    --neon-green: 150 100% 35%;
+    --neon-purple: 280 100% 55%;
+    --neon-orange: 30 100% 45%;
+
+    /* Rarity colors */
+    --rarity-consumer: 0 0% 50%;
+    --rarity-industrial: 210 60% 45%;
+    --rarity-milspec: 230 70% 50%;
+    --rarity-restricted: 280 70% 45%;
+    --rarity-classified: 300 80% 45%;
+    --rarity-covert: 0 80% 45%;
+    --rarity-contraband: 45 100% 40%;
+  }
+
+  .dark {
     --background: 0 0% 4%;
     --foreground: 0 0% 98%;
 
-    /* Card surfaces - slightly lighter black */
     --card: 0 0% 7%;
     --card-foreground: 0 0% 98%;
 
-    /* Popover/Modal surfaces */
     --popover: 0 0% 7%;
     --popover-foreground: 0 0% 98%;
 
-    /* Primary - Neon Cyan/Teal */
     --primary: 180 100% 50%;
     --primary-foreground: 0 0% 4%;
 
-    /* Secondary - Subtle dark gray */
     --secondary: 0 0% 12%;
     --secondary-foreground: 0 0% 98%;
 
-    /* Muted - Dark gray for subtle elements */
     --muted: 0 0% 15%;
     --muted-foreground: 0 0% 60%;
 
-    /* Accent - Neon Pink */
     --accent: 330 100% 60%;
     --accent-foreground: 0 0% 98%;
 
-    /* Success - Neon Green */
     --success: 150 100% 45%;
     --success-foreground: 0 0% 4%;
 
-    /* Destructive - Red */
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
 
-    /* Border and input colors */
     --border: 0 0% 18%;
     --input: 0 0% 18%;
     --ring: 180 100% 50%;
 
-    --radius: 0.5rem;
-
-    /* Sidebar */
     --sidebar-background: 0 0% 5%;
     --sidebar-foreground: 0 0% 98%;
     --sidebar-primary: 180 100% 50%;
@@ -63,14 +111,12 @@
     --sidebar-border: 0 0% 18%;
     --sidebar-ring: 180 100% 50%;
 
-    /* Custom neon glow effects */
     --neon-cyan: 180 100% 50%;
     --neon-pink: 330 100% 60%;
     --neon-green: 150 100% 45%;
     --neon-purple: 280 100% 65%;
     --neon-orange: 30 100% 55%;
 
-    /* Rarity colors for skins */
     --rarity-consumer: 0 0% 60%;
     --rarity-industrial: 210 60% 55%;
     --rarity-milspec: 230 70% 60%;
@@ -78,31 +124,6 @@
     --rarity-classified: 300 80% 55%;
     --rarity-covert: 0 80% 55%;
     --rarity-contraband: 45 100% 50%;
-  }
-
-  /* Dark mode is the default, but we keep the class for potential light mode toggle */
-  .dark {
-    --background: 0 0% 4%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 7%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 7%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 180 100% 50%;
-    --primary-foreground: 0 0% 4%;
-    --secondary: 0 0% 12%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 60%;
-    --accent: 330 100% 60%;
-    --accent-foreground: 0 0% 98%;
-    --success: 150 100% 45%;
-    --success-foreground: 0 0% 4%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 18%;
-    --input: 0 0% 18%;
-    --ring: 180 100% 50%;
   }
 }
 

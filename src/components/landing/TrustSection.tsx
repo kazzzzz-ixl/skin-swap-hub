@@ -64,7 +64,7 @@ const TrustSection = () => {
             Trusted by <span className="text-primary">Thousands</span>
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Join our growing community of satisfied traders who trust SkinVault for their CS2 skin trading needs.
+            Join our growing community of satisfied traders who trust Swappy for their CS2 skin trading needs.
           </p>
         </motion.div>
 
@@ -75,7 +75,7 @@ const TrustSection = () => {
           transition={{ delay: 0.2 }}
           className="grid md:grid-cols-3 gap-6 mb-16"
         >
-          {trustIndicators.map((indicator, index) => (
+          {trustIndicators.map((indicator) => (
             <div
               key={indicator.title}
               className="flex items-center gap-4 p-4 rounded-lg bg-card/50 border border-border/50"
