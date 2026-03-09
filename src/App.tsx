@@ -41,6 +41,7 @@ const App = () => (
               <Route path="/refunds" element={<Refunds />} />
               <Route path="/auth/callback" element={<AuthCallback />} />
               <Route path="/settings" element={<Settings />} />
+              <Route path="/wallet" element={<Wallet />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>

@@ -20,6 +20,7 @@ const Navbar = () => {
   const navLinks = [
     { name: "Trade", href: "/trade", icon: RefreshCw },
     { name: "Marketplace", href: "/marketplace", icon: ShoppingBag },
+    { name: "Wallet", href: "/wallet", icon: Wallet },
   ];
 
   return (
