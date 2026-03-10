@@ -17,6 +17,7 @@ import Refunds from "./pages/Refunds";
 import AuthCallback from "./pages/AuthCallback";
 import Settings from "./pages/Settings";
 import Wallet from "./pages/Wallet";
+import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
