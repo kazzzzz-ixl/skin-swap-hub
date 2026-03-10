@@ -17,6 +17,7 @@ import Refunds from "./pages/Refunds";
 import AuthCallback from "./pages/AuthCallback";
 import Settings from "./pages/Settings";
 import Wallet from "./pages/Wallet";
+import Admin from "./pages/Admin";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -42,6 +43,7 @@ const App = () => (
               <Route path="/auth/callback" element={<AuthCallback />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/wallet" element={<Wallet />} />
+              <Route path="/admin" element={<Admin />} />
               {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
               <Route path="*" element={<NotFound />} />
             </Routes>
