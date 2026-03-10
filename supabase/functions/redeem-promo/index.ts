@@ -56,7 +56,7 @@ Deno.serve(async (req) => {
 
     if (promoError || !promo) {
       return new Response(
-        JSON.stringify({ error: "invalid_code", message: "Invalid or expired promo code" }),
+        JSON.stringify({ error: "invalid_code", message: "Wrong promo code. Please check and try again." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
