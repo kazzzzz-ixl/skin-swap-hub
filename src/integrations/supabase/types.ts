@@ -18,6 +18,8 @@ export type Database = {
         Row: {
           avatar_url: string | null
           balance: number
+          ban_reason: string | null
+          banned_until: string | null
           created_at: string
           display_name: string | null
           id: string
@@ -29,6 +31,8 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           balance?: number
+          ban_reason?: string | null
+          banned_until?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
@@ -40,6 +44,8 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           balance?: number
+          ban_reason?: string | null
+          banned_until?: string | null
           created_at?: string
           display_name?: string | null
           id?: string
@@ -111,6 +117,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      site_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          value: string
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
       }
       user_roles: {
         Row: {
