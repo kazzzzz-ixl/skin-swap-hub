@@ -567,7 +567,10 @@ const AdminPage = () => {
                         {promoCodes.map((p) => (
                           <TableRow key={p.id}>
                             <TableCell className="font-mono font-bold tracking-wider">{p.code}</TableCell>
-                            <TableCell className="font-display font-bold text-primary">${Number(p.value).toFixed(2)}</TableCell>
+                            <TableCell className="font-display font-bold text-primary">
+                              {p.type === "percentage" ? `${Number(p.value)}%` : `$${Number(p.value).toFixed(2)}`}
+                              <Badge variant="secondary" className="ml-2 text-[10px]">{p.type === "percentage" ? "Deposit Bonus" : "Flat"}</Badge>
+                            </TableCell>
                             <TableCell>{p.current_uses} / {p.max_uses}</TableCell>
                             <TableCell><Badge variant={p.active ? "default" : "secondary"}>{p.active ? "Active" : "Disabled"}</Badge></TableCell>
                             <TableCell className="text-xs text-muted-foreground">{p.expires_at ? new Date(p.expires_at).toLocaleDateString() : "Never"}</TableCell>

@@ -124,6 +124,9 @@ const WalletPage = () => {
       if (data?.success) {
         setPromoSuccess(data.message);
         setPromoCode("");
+        setDepositAmount("");
+        setPromoType(null);
+        setPromoChecked(false);
         toast.success(data.message);
         await refreshProfile();
       }

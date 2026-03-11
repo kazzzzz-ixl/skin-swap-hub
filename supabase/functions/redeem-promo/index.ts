@@ -24,7 +24,6 @@ Deno.serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    // Get user from token
     const anonClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!);
     const token = authHeader.replace("Bearer ", "");
     const { data: { user }, error: userError } = await anonClient.auth.getUser(token);
@@ -36,7 +35,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const { code } = await req.json();
+    const { code, deposit_amount } = await req.json();
     if (!code || typeof code !== "string" || code.trim().length === 0) {
       return new Response(
         JSON.stringify({ error: "invalid_code", message: "Please enter a promo code" }),
@@ -92,6 +91,33 @@ Deno.serve(async (req) => {
       );
     }
 
+    // Calculate credit amount based on type
+    let creditAmount: number;
+    const promoType = promo.type || "flat";
+
+    if (promoType === "percentage") {
+      // Percentage bonus: user must provide deposit_amount
+      const depositAmt = Number(deposit_amount);
+      if (!depositAmt || depositAmt <= 0) {
+        return new Response(
+          JSON.stringify({ error: "invalid_amount", message: "Please enter a deposit amount to apply this bonus code" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      if (depositAmt > 10000) {
+        return new Response(
+          JSON.stringify({ error: "invalid_amount", message: "Maximum deposit amount is $10,000" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      const bonusPercent = Number(promo.value);
+      const bonus = depositAmt * (bonusPercent / 100);
+      creditAmount = depositAmt + bonus;
+    } else {
+      // Flat: just add the value
+      creditAmount = Number(promo.value);
+    }
+
     // Credit balance
     const { data: profile } = await supabase
       .from("profiles")
@@ -100,7 +126,7 @@ Deno.serve(async (req) => {
       .single();
 
     const currentBalance = Number(profile?.balance || 0);
-    const newBalance = currentBalance + Number(promo.value);
+    const newBalance = currentBalance + creditAmount;
 
     const { error: updateError } = await supabase
       .from("profiles")
@@ -126,12 +152,23 @@ Deno.serve(async (req) => {
       .update({ current_uses: promo.current_uses + 1 })
       .eq("id", promo.id);
 
+    // Build response message
+    let message: string;
+    if (promoType === "percentage") {
+      const depositAmt = Number(deposit_amount);
+      const bonus = depositAmt * (Number(promo.value) / 100);
+      message = `$${depositAmt.toFixed(2)} + ${Number(promo.value)}% bonus ($${bonus.toFixed(2)}) = $${creditAmount.toFixed(2)} added to your balance!`;
+    } else {
+      message = `$${creditAmount.toFixed(2)} has been added to your balance!`;
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
-        value: Number(promo.value),
+        value: creditAmount,
+        type: promoType,
         newBalance,
-        message: `$${Number(promo.value).toFixed(2)} has been added to your balance!`,
+        message,
       }),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
