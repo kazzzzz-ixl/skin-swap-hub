@@ -61,6 +61,7 @@ export const useSiteInventory = (): UseSiteInventoryReturn => {
         category: item.category,
         marketHashName: item.marketHashName,
         tradable: item.tradable !== false,
+        stickers: item.stickers || [],
       }));
 
       // Sort by price descending

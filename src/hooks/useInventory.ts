@@ -47,6 +47,7 @@ async function fetchInventoryViaEdgeFunction(steamId: string): Promise<{
     category: item.category,
     marketHashName: item.marketHashName,
     tradable: item.tradable,
+    stickers: item.stickers || [],
   }));
 
   return { items, isPrivate: false, error: null };

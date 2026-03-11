@@ -41,6 +41,33 @@ const CATEGORY_MAP: Record<string, string> = {
   Type_Hands: "gloves",
 };
 
+// Fallback price estimates by rarity when Steam Market API fails
+const FALLBACK_PRICES: Record<string, [number, number]> = {
+  consumer: [0.03, 0.50],
+  industrial: [0.10, 2.00],
+  milspec: [0.50, 8.00],
+  restricted: [3.00, 40.00],
+  classified: [10.00, 150.00],
+  covert: [30.00, 500.00],
+  contraband: [200.00, 2000.00],
+};
+
+function estimatePrice(rarity: string, isStatTrak: boolean, wear: string): number {
+  const range = FALLBACK_PRICES[rarity] || [0.50, 5.00];
+  // Deterministic-ish price based on rarity
+  const mid = (range[0] + range[1]) / 2;
+  let price = mid;
+  
+  // Wear multiplier
+  const wearMultipliers: Record<string, number> = { FN: 1.5, MW: 1.2, FT: 1.0, WW: 0.8, BS: 0.6 };
+  price *= wearMultipliers[wear] || 1.0;
+  
+  // StatTrak premium
+  if (isStatTrak) price *= 1.4;
+  
+  return parseFloat(price.toFixed(2));
+}
+
 function generateApproxFloat(wear: string): number {
   const ranges: Record<string, [number, number]> = {
     FN: [0.0, 0.07],
@@ -51,6 +78,64 @@ function generateApproxFloat(wear: string): number {
   };
   const [min, max] = ranges[wear] || [0, 1];
   return parseFloat((Math.random() * (max - min) + min).toFixed(6));
+}
+
+function parseStickers(desc: any): Array<{ name: string; image: string }> {
+  const stickers: Array<{ name: string; image: string }> = [];
+  
+  // Method 1: Parse from descriptions array
+  if (desc.descriptions) {
+    for (const d of desc.descriptions) {
+      if (d.value && d.value.includes("sticker_info")) {
+        // Parse sticker images from HTML
+        const imgRegex = /src="([^"]+)"/g;
+        const nameRegex = /Sticker: ([^<]+)/g;
+        let imgMatch;
+        const images: string[] = [];
+        while ((imgMatch = imgRegex.exec(d.value)) !== null) {
+          images.push(imgMatch[1]);
+        }
+        let nameMatch;
+        const names: string[] = [];
+        while ((nameMatch = nameRegex.exec(d.value)) !== null) {
+          names.push(nameMatch[1].trim());
+        }
+        // If no named stickers found, try generic parsing
+        if (names.length === 0 && images.length > 0) {
+          // Try to extract names from alt or title attributes
+          const altRegex = /(?:alt|title)="([^"]+)"/g;
+          let altMatch;
+          while ((altMatch = altRegex.exec(d.value)) !== null) {
+            names.push(altMatch[1].trim());
+          }
+        }
+        for (let i = 0; i < images.length; i++) {
+          stickers.push({
+            name: names[i] || `Sticker ${i + 1}`,
+            image: images[i],
+          });
+        }
+      }
+    }
+  }
+  
+  // Method 2: Check sticker_info from market descriptions
+  if (stickers.length === 0 && desc.descriptions) {
+    for (const d of desc.descriptions) {
+      if (d.value && (d.value.includes("<img") || d.value.includes("Sticker"))) {
+        const stickerImgRegex = /<img[^>]+src="([^"]+)"[^>]*>/g;
+        let match;
+        while ((match = stickerImgRegex.exec(d.value)) !== null) {
+          const imgUrl = match[1];
+          if (imgUrl.includes("sticker") || imgUrl.includes("econ")) {
+            stickers.push({ name: "Sticker", image: imgUrl });
+          }
+        }
+      }
+    }
+  }
+  
+  return stickers;
 }
 
 function parseInventoryItems(assets: any[], descriptions: any[]) {
@@ -89,6 +174,9 @@ function parseInventoryItems(assets: any[], descriptions: any[]) {
     const skinName = nameParts[1]?.replace(/ \(.*\)$/, "") || "";
 
     const imageUrl = `${STEAM_CDN}${desc.icon_url_large || desc.icon_url}`;
+    
+    // Parse stickers
+    const stickers = parseStickers(desc);
 
     items.push({
       id: asset.assetid,
@@ -105,6 +193,7 @@ function parseInventoryItems(assets: any[], descriptions: any[]) {
       marketHashName: desc.market_hash_name || "",
       category: itemCategory,
       price: 0,
+      stickers,
     });
   }
 
@@ -127,7 +216,7 @@ async function enrichPrices(items: any[]) {
         const encodedName = encodeURIComponent(item.marketHashName);
         const url = `https://steamcommunity.com/market/priceoverview/?appid=730&currency=1&market_hash_name=${encodedName}`;
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), 10000);
+        const timeout = setTimeout(() => controller.abort(), 8000);
         const res = await fetch(url, {
           signal: controller.signal,
           headers: {
@@ -163,6 +252,14 @@ async function enrichPrices(items: any[]) {
   }
 
   console.log(`Matched prices for ${matched}/${items.length} items via Steam Market`);
+  
+  // Fill in fallback prices for items that didn't get market prices
+  for (const item of items) {
+    if (item.price === 0 || !item.price) {
+      item.price = estimatePrice(item.rarity, item.statTrak, item.wear);
+    }
+  }
+  
   return items;
 }
 
@@ -258,7 +355,6 @@ async function fetchInventoryFromSteam(steamId: string, apiKey: string) {
     console.log(`IEconService response keys: ${JSON.stringify(Object.keys(response))}, total_inventory_count: ${response.total_inventory_count}`);
 
     if (!response.assets && !response.descriptions) {
-      // total_inventory_count > 0 but no assets = private inventory
       if (Object.keys(response).length === 0 || response.total_inventory_count === undefined) {
         return { items: [], isPrivate: true, error: null };
       }
