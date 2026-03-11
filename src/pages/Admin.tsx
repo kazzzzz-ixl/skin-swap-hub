@@ -60,6 +60,7 @@ interface PromoCode {
   id: string;
   code: string;
   value: number;
+  type: "flat" | "percentage";
   max_uses: number;
   current_uses: number;
   active: boolean;
