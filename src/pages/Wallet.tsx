@@ -64,6 +64,9 @@ const WalletPage = () => {
   const [promoCode, setPromoCode] = useState("");
   const [promoLoading, setPromoLoading] = useState(false);
   const [promoSuccess, setPromoSuccess] = useState<string | null>(null);
+  const [promoType, setPromoType] = useState<"flat" | "percentage" | null>(null);
+  const [depositAmount, setDepositAmount] = useState("");
+  const [promoChecked, setPromoChecked] = useState(false);
 
   const handleRedeemPromo = async () => {
     if (!promoCode.trim()) {
