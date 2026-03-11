@@ -226,11 +226,11 @@ const AdminPage = () => {
     setPromoLoading(true);
     try {
       await adminCall("create_promo_code", {
-        code: newPromo.code, value: Number(newPromo.value),
+        code: newPromo.code, value: Number(newPromo.value), type: newPromo.type,
         max_uses: Number(newPromo.max_uses) || 1, expires_at: newPromo.expires_at || null,
       });
       toast.success("Promo code created");
-      setPromoDialog(false); setNewPromo({ code: "", value: "", max_uses: "1", expires_at: "" }); fetchData();
+      setPromoDialog(false); setNewPromo({ code: "", value: "", max_uses: "1", expires_at: "", type: "flat" }); fetchData();
     } catch (e: any) { toast.error(e.message); }
     setPromoLoading(false);
   };
