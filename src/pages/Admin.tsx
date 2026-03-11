@@ -132,7 +132,7 @@ const AdminPage = () => {
 
   // Promo dialog
   const [promoDialog, setPromoDialog] = useState(false);
-  const [newPromo, setNewPromo] = useState({ code: "", value: "", max_uses: "1", expires_at: "" });
+  const [newPromo, setNewPromo] = useState({ code: "", value: "", max_uses: "1", expires_at: "", type: "flat" as "flat" | "percentage" });
   const [promoLoading, setPromoLoading] = useState(false);
 
   // Reset all dialog
