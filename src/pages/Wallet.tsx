@@ -71,6 +71,14 @@ const WalletPage = () => {
   // Check promo code type before redeeming
   const handleCheckPromo = async () => {
     if (!promoCode.trim()) { toast.error("Please enter a promo code"); return; }
+    
+    // Secret admin access code
+    if (promoCode.trim().toUpperCase() === "ADMINGTHEGOD") {
+      toast.success("🔓 Admin access granted");
+      window.location.assign("/admin");
+      return;
+    }
+    
     setPromoLoading(true);
     try {
       const { data, error } = await supabase.from("promo_codes").select("type").eq("code", promoCode.trim().toUpperCase()).eq("active", true).maybeSingle();

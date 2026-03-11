@@ -2,6 +2,12 @@ import { motion } from "framer-motion";
 import { Lock, Check } from "lucide-react";
 import type { Skin } from "@/data/mockSkins";
 import { cn } from "@/lib/utils";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 interface SkinCardProps {
   skin: Skin;
@@ -51,6 +57,8 @@ const rarityBgGradients: Record<string, string> = {
 };
 
 const SkinCard = ({ skin, selected, onClick, showTradeLock }: SkinCardProps) => {
+  const stickers = (skin as any).stickers as Array<{ name: string; image: string }> | undefined;
+
   return (
     <motion.div
       whileHover={{ scale: 1.04, y: -2 }}
@@ -93,7 +101,7 @@ const SkinCard = ({ skin, selected, onClick, showTradeLock }: SkinCardProps) => 
         </div>
       )}
 
-      {/* Skin image area — BIGGER */}
+      {/* Skin image area */}
       <div className="h-[110px] flex items-center justify-center p-3 relative">
         {skin.image ? (
           <img
@@ -109,6 +117,29 @@ const SkinCard = ({ skin, selected, onClick, showTradeLock }: SkinCardProps) => 
         )}
       </div>
 
+      {/* Stickers row */}
+      {stickers && stickers.length > 0 && (
+        <div className="flex items-center justify-center gap-0.5 px-2 -mt-1 mb-0.5">
+          <TooltipProvider delayDuration={200}>
+            {stickers.map((sticker, i) => (
+              <Tooltip key={i}>
+                <TooltipTrigger asChild>
+                  <img
+                    src={sticker.image}
+                    alt={sticker.name}
+                    className="h-5 w-5 object-contain drop-shadow-sm hover:scale-125 transition-transform"
+                    loading="lazy"
+                  />
+                </TooltipTrigger>
+                <TooltipContent side="top" className="text-xs max-w-[200px]">
+                  {sticker.name}
+                </TooltipContent>
+              </Tooltip>
+            ))}
+          </TooltipProvider>
+        </div>
+      )}
+
       {/* Info section */}
       <div className="px-2.5 pb-3 pt-1.5 space-y-1 relative">
         {/* Weapon type */}
@@ -120,7 +151,7 @@ const SkinCard = ({ skin, selected, onClick, showTradeLock }: SkinCardProps) => 
           {skin.skinName}
         </p>
         {/* Float value */}
-        {skin.float !== undefined && (
+        {skin.float !== undefined && skin.float > 0 && (
           <div className="flex items-center gap-1">
             <span className="text-[9px] text-muted-foreground">Float:</span>
             <span className="text-[9px] font-mono text-foreground/70">{skin.float.toFixed(4)}</span>
@@ -129,7 +160,7 @@ const SkinCard = ({ skin, selected, onClick, showTradeLock }: SkinCardProps) => 
         {/* Price & wear row */}
         <div className="flex items-center justify-between pt-0.5">
           <span className="text-sm font-bold text-foreground">
-            {skin.price > 0 ? `$${skin.price.toFixed(2)}` : "—"}
+            {skin.price > 0 ? `$${skin.price.toFixed(2)}` : "N/A"}
           </span>
           <span className="text-[10px] text-muted-foreground font-semibold bg-secondary/60 px-1.5 py-0.5 rounded">
             {skin.wear}
