@@ -517,8 +517,21 @@ const AdminPage = () => {
                           <Input value={newPromo.code} onChange={(e) => setNewPromo({ ...newPromo, code: e.target.value.toUpperCase() })} placeholder="e.g. WELCOME50" className="uppercase font-mono" />
                         </div>
                         <div>
-                          <Label>Value ($)</Label>
-                          <Input type="number" value={newPromo.value} onChange={(e) => setNewPromo({ ...newPromo, value: e.target.value })} placeholder="e.g. 5.00" min="0.01" step="0.01" />
+                          <Label>Type</Label>
+                          <Select value={newPromo.type} onValueChange={(v: "flat" | "percentage") => setNewPromo({ ...newPromo, type: v })}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="flat">Flat ($) — gives fixed amount</SelectItem>
+                              <SelectItem value="percentage">Percentage (%) — bonus on deposit</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label>{newPromo.type === "percentage" ? "Bonus Percentage (%)" : "Value ($)"}</Label>
+                          <Input type="number" value={newPromo.value} onChange={(e) => setNewPromo({ ...newPromo, value: e.target.value })} placeholder={newPromo.type === "percentage" ? "e.g. 15" : "e.g. 5.00"} min="0.01" step={newPromo.type === "percentage" ? "1" : "0.01"} />
+                          {newPromo.type === "percentage" && (
+                            <p className="text-xs text-muted-foreground mt-1">User deposits $5 → gets $5 + {newPromo.value || "X"}% = ${(5 + 5 * (Number(newPromo.value) || 0) / 100).toFixed(2)}</p>
+                          )}
                         </div>
                         <div>
                           <Label>Max Uses</Label>
