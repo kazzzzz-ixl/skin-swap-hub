@@ -60,6 +60,7 @@ interface PromoCode {
   id: string;
   code: string;
   value: number;
+  type: "flat" | "percentage";
   max_uses: number;
   current_uses: number;
   active: boolean;
@@ -131,7 +132,7 @@ const AdminPage = () => {
 
   // Promo dialog
   const [promoDialog, setPromoDialog] = useState(false);
-  const [newPromo, setNewPromo] = useState({ code: "", value: "", max_uses: "1", expires_at: "" });
+  const [newPromo, setNewPromo] = useState({ code: "", value: "", max_uses: "1", expires_at: "", type: "flat" as "flat" | "percentage" });
   const [promoLoading, setPromoLoading] = useState(false);
 
   // Reset all dialog
@@ -225,11 +226,11 @@ const AdminPage = () => {
     setPromoLoading(true);
     try {
       await adminCall("create_promo_code", {
-        code: newPromo.code, value: Number(newPromo.value),
+        code: newPromo.code, value: Number(newPromo.value), type: newPromo.type,
         max_uses: Number(newPromo.max_uses) || 1, expires_at: newPromo.expires_at || null,
       });
       toast.success("Promo code created");
-      setPromoDialog(false); setNewPromo({ code: "", value: "", max_uses: "1", expires_at: "" }); fetchData();
+      setPromoDialog(false); setNewPromo({ code: "", value: "", max_uses: "1", expires_at: "", type: "flat" }); fetchData();
     } catch (e: any) { toast.error(e.message); }
     setPromoLoading(false);
   };
@@ -516,8 +517,21 @@ const AdminPage = () => {
                           <Input value={newPromo.code} onChange={(e) => setNewPromo({ ...newPromo, code: e.target.value.toUpperCase() })} placeholder="e.g. WELCOME50" className="uppercase font-mono" />
                         </div>
                         <div>
-                          <Label>Value ($)</Label>
-                          <Input type="number" value={newPromo.value} onChange={(e) => setNewPromo({ ...newPromo, value: e.target.value })} placeholder="e.g. 5.00" min="0.01" step="0.01" />
+                          <Label>Type</Label>
+                          <Select value={newPromo.type} onValueChange={(v: "flat" | "percentage") => setNewPromo({ ...newPromo, type: v })}>
+                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="flat">Flat ($) — gives fixed amount</SelectItem>
+                              <SelectItem value="percentage">Percentage (%) — bonus on deposit</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div>
+                          <Label>{newPromo.type === "percentage" ? "Bonus Percentage (%)" : "Value ($)"}</Label>
+                          <Input type="number" value={newPromo.value} onChange={(e) => setNewPromo({ ...newPromo, value: e.target.value })} placeholder={newPromo.type === "percentage" ? "e.g. 15" : "e.g. 5.00"} min="0.01" step={newPromo.type === "percentage" ? "1" : "0.01"} />
+                          {newPromo.type === "percentage" && (
+                            <p className="text-xs text-muted-foreground mt-1">User deposits $5 → gets $5 + {newPromo.value || "X"}% = ${(5 + 5 * (Number(newPromo.value) || 0) / 100).toFixed(2)}</p>
+                          )}
                         </div>
                         <div>
                           <Label>Max Uses</Label>
@@ -553,7 +567,10 @@ const AdminPage = () => {
                         {promoCodes.map((p) => (
                           <TableRow key={p.id}>
                             <TableCell className="font-mono font-bold tracking-wider">{p.code}</TableCell>
-                            <TableCell className="font-display font-bold text-primary">${Number(p.value).toFixed(2)}</TableCell>
+                            <TableCell className="font-display font-bold text-primary">
+                              {p.type === "percentage" ? `${Number(p.value)}%` : `$${Number(p.value).toFixed(2)}`}
+                              <Badge variant="secondary" className="ml-2 text-[10px]">{p.type === "percentage" ? "Deposit Bonus" : "Flat"}</Badge>
+                            </TableCell>
                             <TableCell>{p.current_uses} / {p.max_uses}</TableCell>
                             <TableCell><Badge variant={p.active ? "default" : "secondary"}>{p.active ? "Active" : "Disabled"}</Badge></TableCell>
                             <TableCell className="text-xs text-muted-foreground">{p.expires_at ? new Date(p.expires_at).toLocaleDateString() : "Never"}</TableCell>

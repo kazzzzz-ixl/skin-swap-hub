@@ -65,6 +65,7 @@ export type Database = {
           expires_at: string | null
           id: string
           max_uses: number
+          type: string
           value: number
         }
         Insert: {
@@ -75,6 +76,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           max_uses?: number
+          type?: string
           value?: number
         }
         Update: {
@@ -85,6 +87,7 @@ export type Database = {
           expires_at?: string | null
           id?: string
           max_uses?: number
+          type?: string
           value?: number
         }
         Relationships: []

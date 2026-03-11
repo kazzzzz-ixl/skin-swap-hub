@@ -64,10 +64,35 @@ const WalletPage = () => {
   const [promoCode, setPromoCode] = useState("");
   const [promoLoading, setPromoLoading] = useState(false);
   const [promoSuccess, setPromoSuccess] = useState<string | null>(null);
+  const [promoType, setPromoType] = useState<"flat" | "percentage" | null>(null);
+  const [depositAmount, setDepositAmount] = useState("");
+  const [promoChecked, setPromoChecked] = useState(false);
+
+  // Check promo code type before redeeming
+  const handleCheckPromo = async () => {
+    if (!promoCode.trim()) { toast.error("Please enter a promo code"); return; }
+    setPromoLoading(true);
+    try {
+      const { data, error } = await supabase.from("promo_codes").select("type").eq("code", promoCode.trim().toUpperCase()).eq("active", true).maybeSingle();
+      if (error || !data) {
+        toast.error("Invalid or inactive promo code");
+        setPromoChecked(false);
+        setPromoType(null);
+      } else {
+        setPromoType((data.type as "flat" | "percentage") || "flat");
+        setPromoChecked(true);
+        if (data.type === "percentage") {
+          toast.info("This is a deposit bonus code! Enter an amount below.");
+        }
+      }
+    } catch { toast.error("Failed to check code"); }
+    setPromoLoading(false);
+  };
 
   const handleRedeemPromo = async () => {
-    if (!promoCode.trim()) {
-      toast.error("Please enter a promo code");
+    if (!promoCode.trim()) { toast.error("Please enter a promo code"); return; }
+    if (promoType === "percentage" && (!depositAmount || Number(depositAmount) <= 0)) {
+      toast.error("Please enter a deposit amount");
       return;
     }
     setPromoLoading(true);
@@ -75,7 +100,7 @@ const WalletPage = () => {
 
     try {
       const { data, error } = await supabase.functions.invoke("redeem-promo", {
-        body: { code: promoCode },
+        body: { code: promoCode, deposit_amount: promoType === "percentage" ? Number(depositAmount) : undefined },
       });
 
       let errorData: any = data;
@@ -99,6 +124,9 @@ const WalletPage = () => {
       if (data?.success) {
         setPromoSuccess(data.message);
         setPromoCode("");
+        setDepositAmount("");
+        setPromoType(null);
+        setPromoChecked(false);
         toast.success(data.message);
         await refreshProfile();
       }
@@ -222,27 +250,88 @@ const WalletPage = () => {
                     onChange={(e) => {
                       setPromoCode(e.target.value.toUpperCase());
                       setPromoSuccess(null);
+                      setPromoChecked(false);
+                      setPromoType(null);
                     }}
                     placeholder="Enter promo code"
                     className="flex-1 uppercase tracking-widest font-mono text-lg h-12"
                     maxLength={32}
                     disabled={promoLoading}
-                    onKeyDown={(e) => e.key === "Enter" && handleRedeemPromo()}
+                    onKeyDown={(e) => e.key === "Enter" && (!promoChecked ? handleCheckPromo() : handleRedeemPromo())}
                   />
-                  <Button
-                    onClick={handleRedeemPromo}
-                    disabled={promoLoading || !promoCode.trim()}
-                    size="lg"
-                    className="gap-2 h-12 px-6"
-                  >
-                    {promoLoading ? (
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                    ) : (
-                      <ArrowRight className="h-4 w-4" />
-                    )}
-                    Redeem
-                  </Button>
+                  {!promoChecked ? (
+                    <Button
+                      onClick={handleCheckPromo}
+                      disabled={promoLoading || !promoCode.trim()}
+                      size="lg"
+                      variant="outline"
+                      className="gap-2 h-12 px-6"
+                    >
+                      {promoLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <ArrowRight className="h-4 w-4" />
+                      )}
+                      Check
+                    </Button>
+                  ) : (
+                    <Button
+                      onClick={handleRedeemPromo}
+                      disabled={promoLoading || !promoCode.trim() || (promoType === "percentage" && (!depositAmount || Number(depositAmount) <= 0))}
+                      size="lg"
+                      className="gap-2 h-12 px-6"
+                    >
+                      {promoLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <ArrowRight className="h-4 w-4" />
+                      )}
+                      Redeem
+                    </Button>
+                  )}
                 </div>
+
+                {/* Percentage promo: show deposit amount input */}
+                {promoChecked && promoType === "percentage" && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="space-y-3 p-4 rounded-lg border border-primary/30 bg-primary/5"
+                  >
+                    <p className="text-sm font-medium text-foreground">
+                      🎉 This is a <span className="text-primary font-bold">deposit bonus</span> code! Enter how much you want to deposit:
+                    </p>
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2 flex-1 px-4 py-3 rounded-lg border border-border bg-background">
+                        <span className="text-muted-foreground font-bold">$</span>
+                        <input
+                          type="number"
+                          min={1}
+                          max={10000}
+                          value={depositAmount}
+                          onChange={(e) => setDepositAmount(e.target.value)}
+                          placeholder="Enter deposit amount"
+                          className="flex-1 bg-transparent text-foreground outline-none font-display text-lg"
+                        />
+                      </div>
+                    </div>
+                    {depositAmount && Number(depositAmount) > 0 && (
+                      <p className="text-sm text-muted-foreground">
+                        You'll receive: <span className="text-primary font-bold">${(Number(depositAmount) + Number(depositAmount) * 0.15).toFixed(2)}</span> (${Number(depositAmount).toFixed(2)} + bonus)
+                      </p>
+                    )}
+                  </motion.div>
+                )}
+
+                {promoChecked && promoType === "flat" && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="p-3 rounded-lg border border-primary/30 bg-primary/5"
+                  >
+                    <p className="text-sm text-primary font-medium">✅ Valid code! Click <strong>Redeem</strong> to add funds to your balance.</p>
+                  </motion.div>
+                )}
 
                 {promoSuccess && (
                   <motion.div

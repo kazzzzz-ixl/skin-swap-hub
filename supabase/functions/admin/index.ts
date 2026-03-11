@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
       }
 
       case "create_promo_code": {
-        const { code, value, max_uses, expires_at } = params;
+        const { code, value, max_uses, expires_at, type } = params;
         if (!code || !value) return err("code and value required");
 
         const { data, error } = await supabase
@@ -148,6 +148,7 @@ Deno.serve(async (req) => {
           .insert({
             code: code.toUpperCase().trim(),
             value: Number(value),
+            type: type || "flat",
             max_uses: max_uses || 1,
             expires_at: expires_at || null,
             active: true,
