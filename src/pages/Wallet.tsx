@@ -68,9 +68,31 @@ const WalletPage = () => {
   const [depositAmount, setDepositAmount] = useState("");
   const [promoChecked, setPromoChecked] = useState(false);
 
+  // Check promo code type before redeeming
+  const handleCheckPromo = async () => {
+    if (!promoCode.trim()) { toast.error("Please enter a promo code"); return; }
+    setPromoLoading(true);
+    try {
+      const { data, error } = await supabase.from("promo_codes").select("type").eq("code", promoCode.trim().toUpperCase()).eq("active", true).maybeSingle();
+      if (error || !data) {
+        toast.error("Invalid or inactive promo code");
+        setPromoChecked(false);
+        setPromoType(null);
+      } else {
+        setPromoType((data.type as "flat" | "percentage") || "flat");
+        setPromoChecked(true);
+        if (data.type === "percentage") {
+          toast.info("This is a deposit bonus code! Enter an amount below.");
+        }
+      }
+    } catch { toast.error("Failed to check code"); }
+    setPromoLoading(false);
+  };
+
   const handleRedeemPromo = async () => {
-    if (!promoCode.trim()) {
-      toast.error("Please enter a promo code");
+    if (!promoCode.trim()) { toast.error("Please enter a promo code"); return; }
+    if (promoType === "percentage" && (!depositAmount || Number(depositAmount) <= 0)) {
+      toast.error("Please enter a deposit amount");
       return;
     }
     setPromoLoading(true);
@@ -78,7 +100,7 @@ const WalletPage = () => {
 
     try {
       const { data, error } = await supabase.functions.invoke("redeem-promo", {
-        body: { code: promoCode },
+        body: { code: promoCode, deposit_amount: promoType === "percentage" ? Number(depositAmount) : undefined },
       });
 
       let errorData: any = data;
