@@ -60,8 +60,8 @@ const Navbar = () => {
               <>
                 {/* Balance */}
                 <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-secondary/60 border border-border/50">
-                  <Wallet className="h-4 w-4 text-neon-green" />
-                  <span className="text-sm font-bold font-display text-neon-green">
+                   <Wallet className="h-4 w-4 text-success" />
+                   <span className="text-sm font-bold font-display text-success">
                     ${profile.balance.toFixed(2)}
                   </span>
                 </div>
