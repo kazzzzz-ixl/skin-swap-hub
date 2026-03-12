@@ -187,7 +187,7 @@ const Navbar = () => {
                         <p className="text-sm font-medium truncate">
                           {profile.display_name}
                         </p>
-                        <p className="text-xs text-neon-green font-bold font-display">
+                       <p className="text-xs text-success font-bold font-display">
                           ${profile.balance.toFixed(2)}
                         </p>
                       </div>
