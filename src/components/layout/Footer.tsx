@@ -4,6 +4,8 @@ import {
   FileText, 
   HelpCircle,
   RefreshCw,
+  ExternalLink,
+  MessageCircle,
 } from "lucide-react";
 
 const Footer = () => {
@@ -16,6 +18,7 @@ const Footer = () => {
     support: [
       { name: "FAQ", href: "/faq" },
       { name: "Steam Trade URL", href: "/trade-url-guide" },
+      { name: "Settings", href: "/settings" },
     ],
     legal: [
       { name: "Terms of Service", href: "/terms" },
@@ -38,7 +41,7 @@ const Footer = () => {
                 SWAP<span className="text-primary">PY</span>
               </span>
             </Link>
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground leading-relaxed">
               The most trusted platform for CS2 skin trading. Fast, secure, and fair pricing.
             </p>
             <div className="flex items-center gap-4">
@@ -46,6 +49,27 @@ const Footer = () => {
                 <Shield className="h-4 w-4" />
                 <span>Secure Trading</span>
               </div>
+            </div>
+            {/* Social / Contact placeholder */}
+            <div className="flex items-center gap-3 pt-2">
+              <a
+                href="https://discord.gg/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 rounded-lg bg-secondary/60 border border-border/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/50 transition-all"
+                aria-label="Discord"
+              >
+                <MessageCircle className="h-4 w-4" />
+              </a>
+              <a
+                href="https://x.com/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-9 h-9 rounded-lg bg-secondary/60 border border-border/50 flex items-center justify-center text-muted-foreground hover:text-primary hover:border-primary/50 transition-all"
+                aria-label="Twitter / X"
+              >
+                <ExternalLink className="h-4 w-4" />
+              </a>
             </div>
           </div>
 
@@ -113,7 +137,7 @@ const Footer = () => {
         {/* Bottom bar */}
         <div className="mt-12 pt-8 border-t border-border flex flex-col md:flex-row items-center justify-between gap-4">
           <p className="text-sm text-muted-foreground">
-            © 2026 Swappy. All rights reserved. Not affiliated with Valve or Steam.
+            © {new Date().getFullYear()} Swappy. All rights reserved. Not affiliated with Valve or Steam.
           </p>
           <div className="flex items-center gap-4 text-sm text-muted-foreground">
             <span>🌐 English</span>

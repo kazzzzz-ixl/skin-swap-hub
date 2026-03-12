@@ -130,8 +130,8 @@ const Settings = () => {
             <h2 className="text-sm font-display font-bold text-muted-foreground uppercase tracking-wider mb-4">Balance</h2>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <Wallet className="h-8 w-8 text-neon-green" />
-                <span className="text-3xl font-display font-bold text-neon-green">${profile.balance.toFixed(2)}</span>
+                 <Wallet className="h-8 w-8 text-success" />
+                 <span className="text-3xl font-display font-bold text-success">${profile.balance.toFixed(2)}</span>
               </div>
               <Link to="/wallet">
                 <Button variant="outline" size="sm" className="gap-1.5">
