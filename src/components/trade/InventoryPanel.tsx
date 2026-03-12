@@ -23,6 +23,8 @@ interface InventoryPanelProps {
   requiresAuth?: boolean;
   onSignIn?: () => void;
   extraCard?: ReactNode;
+  /** Pre-filtered skins from shared filters — if provided, skip internal filtering */
+  filteredSkins?: Skin[];
 }
 
 const InventoryPanel = ({
