@@ -54,18 +54,16 @@ const FALLBACK_PRICES: Record<string, [number, number]> = {
 
 function estimatePrice(rarity: string, isStatTrak: boolean, wear: string): number {
   const range = FALLBACK_PRICES[rarity] || [0.50, 5.00];
-  // Deterministic-ish price based on rarity
   const mid = (range[0] + range[1]) / 2;
   let price = mid;
   
-  // Wear multiplier
   const wearMultipliers: Record<string, number> = { FN: 1.5, MW: 1.2, FT: 1.0, WW: 0.8, BS: 0.6 };
   price *= wearMultipliers[wear] || 1.0;
   
-  // StatTrak premium
   if (isStatTrak) price *= 1.4;
   
-  return parseFloat(price.toFixed(2));
+  // Never return 0
+  return Math.max(0.03, parseFloat(price.toFixed(2)));
 }
 
 function generateApproxFloat(wear: string): number {

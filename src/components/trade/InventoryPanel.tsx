@@ -1,12 +1,11 @@
 import { useState, useMemo, ReactNode } from "react";
-import { Search, SlidersHorizontal, ArrowUpDown, RefreshCw, Loader2, AlertTriangle, ShieldAlert, LogIn } from "lucide-react";
+import { Search, RefreshCw, Loader2, AlertTriangle, ShieldAlert, LogIn } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Slider } from "@/components/ui/slider";
 import SkinCard from "./SkinCard";
-import type { Skin, SkinWear, SkinRarity } from "@/data/mockSkins";
+import type { Skin } from "@/data/mockSkins";
 import { cn } from "@/lib/utils";
+import type { TradeFilterState } from "./TradeFilters";
 
 interface InventoryPanelProps {
   title: string;
@@ -23,6 +22,7 @@ interface InventoryPanelProps {
   requiresAuth?: boolean;
   onSignIn?: () => void;
   extraCard?: ReactNode;
+  filters?: TradeFilterState;
 }
 
 const InventoryPanel = ({
@@ -40,27 +40,22 @@ const InventoryPanel = ({
   requiresAuth,
   onSignIn,
   extraCard,
+  filters,
 }: InventoryPanelProps) => {
   const [search, setSearch] = useState("");
-  const [sortBy, setSortBy] = useState<"price-desc" | "price-asc" | "name">("price-desc");
-  const [categoryFilter, setCategoryFilter] = useState<string>("all");
-  const [wearFilter, setWearFilter] = useState<string>("all");
-  const [rarityFilter, setRarityFilter] = useState<string>("all");
-  const [showAdvancedFilters, setShowAdvancedFilters] = useState(false);
-
-  const maxPrice = useMemo(() => Math.max(...skins.map((s) => s.price), 100), [skins]);
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, maxPrice]);
 
   const filteredSkins = useMemo(() => {
     let result = skins.filter((skin) => {
       const matchesSearch = skin.name.toLowerCase().includes(search.toLowerCase());
-      const matchesCategory = categoryFilter === "all" || skin.category === categoryFilter;
-      const matchesWear = wearFilter === "all" || skin.wear === wearFilter;
-      const matchesRarity = rarityFilter === "all" || skin.rarity === rarityFilter;
-      const matchesPrice = skin.price >= priceRange[0] && skin.price <= priceRange[1];
+      if (!filters) return matchesSearch;
+      const matchesCategory = filters.categoryFilter === "all" || skin.category === filters.categoryFilter;
+      const matchesWear = filters.wearFilter === "all" || skin.wear === filters.wearFilter;
+      const matchesRarity = filters.rarityFilter === "all" || skin.rarity === filters.rarityFilter;
+      const matchesPrice = skin.price >= filters.priceRange[0] && skin.price <= filters.priceRange[1];
       return matchesSearch && matchesCategory && matchesWear && matchesRarity && matchesPrice;
     });
 
+    const sortBy = filters?.sortBy || "price-desc";
     result.sort((a, b) => {
       if (sortBy === "price-desc") return b.price - a.price;
       if (sortBy === "price-asc") return a.price - b.price;
@@ -68,7 +63,7 @@ const InventoryPanel = ({
     });
 
     return result;
-  }, [skins, search, sortBy, categoryFilter, wearFilter, rarityFilter, priceRange]);
+  }, [skins, search, filters]);
 
   const selectedCount = selectedSkins.length;
 
@@ -77,22 +72,12 @@ const InventoryPanel = ({
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-border bg-card/90 backdrop-blur-sm">
         <div className="flex items-center gap-3">
-          <div
-            className={cn(
-              "w-2 h-2 rounded-full",
-              side === "left" ? "bg-neon-cyan" : "bg-neon-pink"
-            )}
-          />
-          <span className="text-sm font-display font-bold text-foreground uppercase tracking-wider">
-            {title}
-          </span>
+          <div className={cn("w-2 h-2 rounded-full", side === "left" ? "bg-neon-cyan" : "bg-neon-pink")} />
+          <span className="text-sm font-display font-bold text-foreground uppercase tracking-wider">{title}</span>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted-foreground">Total:</span>
-          <span className={cn(
-            "text-sm font-bold font-display",
-            side === "left" ? "text-neon-cyan" : "text-neon-pink"
-          )}>
+          <span className={cn("text-sm font-bold font-display", side === "left" ? "text-neon-cyan" : "text-neon-pink")}>
             ${totalValue.toFixed(2)}
           </span>
         </div>
@@ -110,52 +95,40 @@ const InventoryPanel = ({
           <div className="space-y-1">
             <p className="text-xs font-semibold text-neon-orange">Inventory is Private</p>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
-              We need access to your inventory to display your skins. Please make your Steam profile and game details <strong className="text-foreground">public</strong> in your Steam Privacy Settings, then refresh.
+              Please make your Steam profile and game details <strong className="text-foreground">public</strong>, then refresh.
             </p>
             {onRefresh && (
-              <Button
-                variant="ghost"
-                size="sm"
-                className="text-xs text-neon-orange hover:bg-neon-orange/10 h-7 mt-1 gap-1.5"
-                onClick={onRefresh}
-              >
-                <RefreshCw className="h-3 w-3" />
-                Refresh Inventory
+              <Button variant="ghost" size="sm" className="text-xs text-neon-orange hover:bg-neon-orange/10 h-7 mt-1 gap-1.5" onClick={onRefresh}>
+                <RefreshCw className="h-3 w-3" /> Refresh
               </Button>
             )}
           </div>
         </div>
       )}
 
-      {/* Auth required prompt */}
+      {/* Auth required */}
       {requiresAuth && !loading && (
         <div className="flex-1 flex flex-col items-center justify-center px-6 py-16 text-center">
           <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-4">
             <LogIn className="h-7 w-7 text-primary" />
           </div>
-          <h3 className="text-base font-display font-bold text-foreground mb-2">
-            Sign In to View Your Inventory
-          </h3>
+          <h3 className="text-base font-display font-bold text-foreground mb-2">Sign In to View Your Inventory</h3>
           <p className="text-xs text-muted-foreground mb-5 max-w-[240px] leading-relaxed">
             Connect your Steam account to load your CS2 skins and start trading.
           </p>
           {onSignIn && (
-            <Button
-              onClick={onSignIn}
-              className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2"
-            >
-              <LogIn className="h-4 w-4" />
-              Sign in with Steam
+            <Button onClick={onSignIn} className="bg-primary hover:bg-primary/90 text-primary-foreground gap-2">
+              <LogIn className="h-4 w-4" /> Sign in with Steam
             </Button>
           )}
         </div>
       )}
 
-      {/* Show content only when not requiring auth */}
+      {/* Content */}
       {!requiresAuth && (
         <>
-          {/* Search + Quick filters */}
-          <div className="px-3 py-2 border-b border-border/30 space-y-2 bg-card/40">
+          {/* Search bar only */}
+          <div className="px-3 py-2 border-b border-border/30 bg-card/40">
             <div className="flex items-center gap-2">
               <div className="relative flex-1">
                 <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
@@ -176,105 +149,7 @@ const InventoryPanel = ({
               >
                 <RefreshCw className="h-3.5 w-3.5" />
               </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className={cn(
-                  "h-8 w-8 shrink-0 transition-colors",
-                  showAdvancedFilters ? "text-primary bg-primary/10" : "hover:text-primary"
-                )}
-                onClick={() => setShowAdvancedFilters(!showAdvancedFilters)}
-                title="Filters"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" />
-              </Button>
             </div>
-
-            {/* Main filter row */}
-            <div className="flex items-center gap-1.5">
-              <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-                <SelectTrigger className="h-7 text-[11px] bg-secondary/50 border-border/50 flex-1 min-w-0">
-                  <SelectValue placeholder="Type" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Types</SelectItem>
-                  <SelectItem value="rifles">Rifles</SelectItem>
-                  <SelectItem value="pistols">Pistols</SelectItem>
-                  <SelectItem value="smgs">SMGs</SelectItem>
-                  <SelectItem value="heavy">Heavy</SelectItem>
-                  <SelectItem value="knives">Knives</SelectItem>
-                  <SelectItem value="gloves">Gloves</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select value={wearFilter} onValueChange={setWearFilter}>
-                <SelectTrigger className="h-7 text-[11px] bg-secondary/50 border-border/50 flex-1 min-w-0">
-                  <SelectValue placeholder="Wear" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Wear</SelectItem>
-                  <SelectItem value="FN">Factory New</SelectItem>
-                  <SelectItem value="MW">Minimal Wear</SelectItem>
-                  <SelectItem value="FT">Field-Tested</SelectItem>
-                  <SelectItem value="WW">Well-Worn</SelectItem>
-                  <SelectItem value="BS">Battle-Scarred</SelectItem>
-                </SelectContent>
-              </Select>
-
-              <Select value={sortBy} onValueChange={(v) => setSortBy(v as typeof sortBy)}>
-                <SelectTrigger className="h-7 text-[11px] bg-secondary/50 border-border/50 w-[90px]">
-                  <ArrowUpDown className="h-3 w-3 mr-1" />
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="price-desc">Price ↓</SelectItem>
-                  <SelectItem value="price-asc">Price ↑</SelectItem>
-                  <SelectItem value="name">Name</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Advanced filters (collapsible) */}
-            {showAdvancedFilters && (
-              <div className="space-y-2 pt-1 border-t border-border/20">
-                {/* Rarity filter */}
-                <div className="flex items-center gap-1.5">
-                  <Select value={rarityFilter} onValueChange={setRarityFilter}>
-                    <SelectTrigger className="h-7 text-[11px] bg-secondary/50 border-border/50 flex-1">
-                      <SelectValue placeholder="Rarity" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">All Rarities</SelectItem>
-                      <SelectItem value="consumer">Consumer</SelectItem>
-                      <SelectItem value="industrial">Industrial</SelectItem>
-                      <SelectItem value="milspec">Mil-Spec</SelectItem>
-                      <SelectItem value="restricted">Restricted</SelectItem>
-                      <SelectItem value="classified">Classified</SelectItem>
-                      <SelectItem value="covert">Covert</SelectItem>
-                      <SelectItem value="contraband">Contraband</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {/* Price range slider */}
-                <div className="space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] text-muted-foreground font-medium">Price Range</span>
-                    <span className="text-[10px] text-muted-foreground">
-                      ${priceRange[0].toFixed(0)} - ${priceRange[1].toFixed(0)}
-                    </span>
-                  </div>
-                  <Slider
-                    min={0}
-                    max={Math.ceil(maxPrice)}
-                    step={1}
-                    value={priceRange}
-                    onValueChange={(v) => setPriceRange(v as [number, number])}
-                    className="py-1"
-                  />
-                </div>
-              </div>
-            )}
           </div>
 
           {/* Skin grid */}
@@ -292,8 +167,7 @@ const InventoryPanel = ({
                 <p className="text-xs text-muted-foreground mb-4 max-w-[240px]">{error}</p>
                 {onRefresh && (
                   <Button variant="outline" size="sm" onClick={onRefresh} className="gap-1.5">
-                    <RefreshCw className="h-3.5 w-3.5" />
-                    Retry
+                    <RefreshCw className="h-3.5 w-3.5" /> Retry
                   </Button>
                 )}
               </div>
