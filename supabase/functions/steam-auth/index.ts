@@ -43,11 +43,21 @@ async function verifySteamLogin(url: URL): Promise<boolean> {
 }
 
 async function fetchSteamPlayer(apiKey: string, steamId: string) {
-  const res = await fetch(
-    `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${apiKey}&steamids=${steamId}`
-  );
-  const data = await res.json();
-  return data?.response?.players?.[0] ?? null;
+  try {
+    const res = await fetch(
+      `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v0002/?key=${apiKey}&steamids=${steamId}`
+    );
+    const contentType = res.headers.get("content-type") || "";
+    if (!contentType.includes("application/json")) {
+      console.error("Steam API returned non-JSON response, status:", res.status);
+      return null;
+    }
+    const data = await res.json();
+    return data?.response?.players?.[0] ?? null;
+  } catch (err) {
+    console.error("Failed to fetch Steam player data:", err);
+    return null;
+  }
 }
 
 Deno.serve(async (req) => {
@@ -116,8 +126,13 @@ Deno.serve(async (req) => {
       return buildRedirectError(redirectUrl, "server_config");
     }
 
-    const player = await fetchSteamPlayer(steamApiKey, steamId);
-    const displayName = player?.personaname || "Steam User";
+    let player = null;
+    try {
+      player = await fetchSteamPlayer(steamApiKey, steamId);
+    } catch (e) {
+      console.error("Steam player fetch failed, continuing with defaults:", e);
+    }
+    const displayName = player?.personaname || `Steam User ${steamId.slice(-4)}`;
     const avatarUrl = player?.avatarfull || "";
 
     // ── Create or find Supabase user ──
