@@ -87,7 +87,7 @@ const SkinCard = ({ skin, selected, onClick, showTradeLock }: SkinCardProps) => 
       )}
 
       {/* Trade lock badge */}
-      {showTradeLock && skin.tradeLockDays && skin.tradeLockDays > 0 && (
+      {showTradeLock && (skin.tradeLockDays ?? 0) > 0 && (
         <div className="absolute top-2 right-2 z-10 flex items-center gap-0.5 px-1.5 py-0.5 bg-muted/90 backdrop-blur-sm rounded-md text-[10px] text-muted-foreground font-medium">
           <Lock className="h-3 w-3" />
           {skin.tradeLockDays}d
