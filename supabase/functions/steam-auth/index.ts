@@ -126,8 +126,13 @@ Deno.serve(async (req) => {
       return buildRedirectError(redirectUrl, "server_config");
     }
 
-    const player = await fetchSteamPlayer(steamApiKey, steamId);
-    const displayName = player?.personaname || "Steam User";
+    let player = null;
+    try {
+      player = await fetchSteamPlayer(steamApiKey, steamId);
+    } catch (e) {
+      console.error("Steam player fetch failed, continuing with defaults:", e);
+    }
+    const displayName = player?.personaname || `Steam User ${steamId.slice(-4)}`;
     const avatarUrl = player?.avatarfull || "";
 
     // ── Create or find Supabase user ──
